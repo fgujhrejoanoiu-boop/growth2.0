@@ -31,8 +31,8 @@ const DocumentationSidebar = ({
       <SidebarHeading>WHAT&apos;S NEW</SidebarHeading>
       <Flex direction="column" gapY="3">
         <AIVisualEditorCallout />
-        <LinkItem href="https://www.growthbook.io/blog/growthbook-version-5-2?utm_source=product&utm_medium=in-app&utm_campaign=release-5-2">
-          5.2 Feature Highlights
+        <LinkItem href="https://github.com/fgujhrejoanoiu-boop/growth2.0/releases">
+          Release notes
         </LinkItem>
         <LinkItem href="https://docs.growthbook.io/integrations/ai-agents/agent-skills/">
           Agent Skills
@@ -46,15 +46,8 @@ const DocumentationSidebar = ({
       <Separator size="4" my="5" />
       <SidebarHeading>QUESTIONS?</SidebarHeading>
       <Flex direction="column" gapY="3">
-        <LinkItem href="https://slack.growthbook.io/?ref=getstarted">
-          <img
-            src="/images/get-started/slack-logo.svg"
-            alt="Slack Logo"
-            style={{ width: "18px", height: "18px" }}
-          />
-          <Text ml="1" style={{ verticalAlign: "middle" }}>
-            Community
-          </Text>
+        <LinkItem href="https://github.com/fgujhrejoanoiu-boop/growth2.0/issues">
+          Get help on GitHub
         </LinkItem>
 
         <LinkItem href="https://docs.growthbook.io/faq">
@@ -172,7 +165,7 @@ function getLinksFor(
             <LinkItem href="https://docs.growthbook.io/integrations/vercel">
               Vercel Integration Docs
             </LinkItem>
-            <LinkItem href="https://github.com/growthbook/growthbook/releases/tag/v5.2.0">
+            <LinkItem href="https://github.com/fgujhrejoanoiu-boop/growth2.0/releases">
               5.2 Release Notes
             </LinkItem>
             <LinkItem href="https://docs.growthbook.io/">Docs</LinkItem>
@@ -186,7 +179,7 @@ function getLinksFor(
       return (
         <>
           <LinkItem href="https://docs.growthbook.io/">Docs</LinkItem>
-          <LinkItem href="https://github.com/growthbook/growthbook/releases/tag/v5.2.0">
+          <LinkItem href="https://github.com/fgujhrejoanoiu-boop/growth2.0/releases">
             5.2 Release Notes
           </LinkItem>
           <LinkItem href="https://www.growthbook.io/pricing">

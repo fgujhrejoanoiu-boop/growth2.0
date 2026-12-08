@@ -9,8 +9,7 @@ Track usage statistics
 - Helps us figure out how often features are used so we can prioritize development
 - For example, if people start creating a metric and then
   abandon the form, that tells us the UI needs improvement.
-- You can disable this tracking completely by setting
-  DISABLE_TELEMETRY=true in your env.
+- Usage telemetry is off by default. Set DISABLE_TELEMETRY=false to opt in.
 */
 
 import { jitsuClient, JitsuClient } from "@jitsu/sdk-js";
@@ -32,6 +31,7 @@ import { getCurrentUser } from "./UserContext";
 import {
   getGrowthBookBuild,
   hasFileConfig,
+  inTelemetryDebugMode,
   isCloud,
   isTelemetryEnabled,
 } from "./env";
@@ -108,8 +108,12 @@ export default function track<K extends AppEventName>(
   event: K,
   ...[props, skipGrowthBookLogging]: TrackArgs<AppEvents[K]>
 ): void {
-  // Only run client-side, not during SSR
-  if (typeof window === "undefined") return;
+  if (
+    typeof window === "undefined" ||
+    (!isTelemetryEnabled() && !inTelemetryDebugMode())
+  ) {
+    return;
+  }
 
   const build = getGrowthBookBuild();
 

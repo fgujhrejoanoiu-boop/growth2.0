@@ -82,15 +82,15 @@ export default function ReportPage(props: ReportPageProps) {
       <Head>
         <title>
           {report?.title
-            ? `${report.title} | GrowthBook`
-            : "Report not found | GrowthBook"}
+            ? `${report.title} | Growth 2.0`
+            : "Report not found | Growth 2.0"}
         </title>
         <meta
           property="og:title"
           content={
             report?.title
-              ? `Report: ${report.title} | GrowthBook`
-              : "Report not found | GrowthBook"
+              ? `Report: ${report.title} | Growth 2.0`
+              : "Report not found | Growth 2.0"
           }
         />
         <meta

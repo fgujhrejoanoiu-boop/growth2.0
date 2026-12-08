@@ -1,9 +1,10 @@
-<p align="center"><a href="https://www.growthbook.io"><img src="https://cdn.growthbook.io/growthbook-logo@2x.png" width="400px" alt="GrowthBook" /></a></p>
-<p align="center"><b>Open Source Feature Flags, Experimentation, and Product Analytics</b></p>
+# Growth 2.0
+
+Open-source feature flags, experimentation, and product analytics.
+
 <p align="center">
-    <a href="https://github.com/growthbook/growthbook/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/growthbook/growthbook/ci.yml?branch=main" alt="Build Status" height="22"/></a>
-    <a href="https://github.com/growthbook/growthbook/releases"><img src="https://img.shields.io/github/v/release/growthbook/growthbook?color=blue&sort=semver" alt="Release" height="22"/></a>
-    <a href="https://slack.growthbook.io?ref=readme-badge"><img src="https://img.shields.io/badge/slack-join-E01E5A?logo=slack" alt="Join us on Slack" height="22"/></a>
+    <a href="https://github.com/fgujhrejoanoiu-boop/growth2.0/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fgujhrejoanoiu-boop/growth2.0/ci.yml?branch=main" alt="Build Status" height="22"/></a>
+    <a href="https://github.com/fgujhrejoanoiu-boop/growth2.0/releases"><img src="https://img.shields.io/github/v/release/fgujhrejoanoiu-boop/growth2.0?color=blue&sort=semver" alt="Release" height="22"/></a>
 </p>
 
 View our [Kubernetes Docs](https://docs.growthbook.io/self-host/kubernetes) to get started.
@@ -31,8 +32,4 @@ We want to give all companies the flexibility and power of a fully-featured in-h
 
 View the [GrowthBook Docs](https://docs.growthbook.io) for info on how to configure and use the platform.
 
-Join [our Slack community](https://slack.growthbook.io?ref=readme-support) if you get stuck, want to chat, or are thinking of a new feature.
-
-Or email us at [hello@growthbook.io](mailto:hello@growthbook.io) if Slack isn't your thing.
-
-We're here to help - and to make GrowthBook even better!
+Ask for help or report a bug in the [Growth 2.0 issue tracker](https://github.com/fgujhrejoanoiu-boop/growth2.0/issues).

@@ -56,7 +56,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     INGESTOR_HOST,
     ALLOW_SELF_ORG_CREATION,
     SHOW_MULTI_ORG_SELF_SELECTOR,
-    DISABLE_TELEMETRY,
+    DISABLE_TELEMETRY = "true",
     DEFAULT_CONVERSION_WINDOW_HOURS,
     NEXT_PUBLIC_SENTRY_DSN,
     NODE_ENV,
@@ -149,9 +149,9 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         ? "debug"
         : DISABLE_TELEMETRY === "enable-with-debug"
           ? "enable-with-debug"
-          : DISABLE_TELEMETRY
-            ? "disable"
-            : "enable",
+          : DISABLE_TELEMETRY === "false"
+            ? "enable"
+            : "disable",
     sentryDSN: NEXT_PUBLIC_SENTRY_DSN || "",
     usingSSO: !!SSO_CONFIG, // No matter what SSO_CONFIG is set to we want it to count as using it.
     storeSegmentsInMongo: stringToBoolean(STORE_SEGMENTS_IN_MONGO),

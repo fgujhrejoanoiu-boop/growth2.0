@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useRouter } from "next/router";
 import { BsSearch } from "react-icons/bs";
 import { Flex } from "@radix-ui/themes";
+import ProductLogo from "@/components/ProductLogo";
 import { getGrowthBookBuild } from "@/services/env";
 import { useUser } from "@/services/UserContext";
 import { inferDocUrl } from "@/components/DocLink";
@@ -131,20 +132,11 @@ const Layout = (): React.ReactElement => {
                 href="/"
                 aria-current="page"
                 className="app-sidebar-logo active"
-                title="GrowthBook Home"
+                title="Growth 2.0 home"
                 onClick={() => setOpen(false)}
               >
                 <div className={styles.sidebarlogo}>
-                  <img
-                    className={styles.logo}
-                    alt="GrowthBook"
-                    src="/logo/growth-book-logomark-white.svg"
-                  />
-                  <img
-                    className={styles.logotext}
-                    alt="GrowthBook"
-                    src="/logo/growth-book-name-white.svg"
-                  />
+                  <ProductLogo light />
                 </div>
               </Link>
             </div>
@@ -223,7 +215,7 @@ const Layout = (): React.ReactElement => {
             <small>
               <span className="text-muted">Build:</span>{" "}
               <a
-                href={`https://github.com/growthbook/growthbook/commit/${build.sha}`}
+                href={`https://github.com/fgujhrejoanoiu-boop/growth2.0/commit/${build.sha}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-white"

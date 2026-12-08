@@ -10,7 +10,7 @@ export default function AvatarStories() {
         <PiInfoFill size={25} />
       </Avatar>
       <Avatar size="lg" radius="small">
-        <img src="https://app.growthbook.io/logo/growth-book-logomark-white.svg" />
+        <img src="/logo/growth-book-logomark-white.svg" />
       </Avatar>
       <Avatar color="orange" variant="soft" size="sm">
         sm

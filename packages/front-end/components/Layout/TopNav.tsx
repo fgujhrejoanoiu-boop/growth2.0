@@ -15,6 +15,7 @@ import {
 import Head from "next/head";
 import { Flex, Text } from "@radix-ui/themes";
 import router from "next/router";
+import ProductLogo from "@/components/ProductLogo";
 import Breadcrumbs from "@/ui/Breadcrumbs";
 import {
   DropdownMenu,
@@ -437,7 +438,7 @@ const TopNav: FC<{
   return (
     <>
       <Head>
-        <title>{pageTitle ? `${pageTitle} | GrowthBook` : "GrowthBook"}</title>
+        <title>{pageTitle ? `${pageTitle} | Growth 2.0` : "Growth 2.0"}</title>
       </Head>
       {editUserOpen && (
         <Modal
@@ -483,11 +484,7 @@ const TopNav: FC<{
             </a>
           ) : showLogo ? (
             <div>
-              <img
-                alt="GrowthBook"
-                src="/logo/growthbook-logo.png"
-                style={{ height: 40 }}
-              />
+              <ProductLogo />
             </div>
           ) : null}
           {renderTitleOrBreadCrumb()}

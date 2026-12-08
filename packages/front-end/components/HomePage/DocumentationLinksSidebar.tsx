@@ -57,23 +57,11 @@ export default function DocumentationLinksSidebar() {
           </div>
           <div className="d-flex flex-row">
             <div className="p-1 w-100">
-              Chat with us on{" "}
-              <a
-                target="_blank"
-                rel="noreferrer"
-                href="https://slack.growthbook.io?ref=app-getstarted"
-              >
-                <strong>Slack</strong>
-              </a>
-            </div>
-          </div>
-          <div className="d-flex flex-row">
-            <div className="p-1 w-100">
               Open an issue on{" "}
               <a
                 target="_blank"
                 rel="noreferrer"
-                href="https://github.com/growthbook/growthbook/issues"
+                href="https://github.com/fgujhrejoanoiu-boop/growth2.0/issues"
               >
                 <strong>GitHub</strong>
               </a>
@@ -95,19 +83,6 @@ export default function DocumentationLinksSidebar() {
           </span>
         </div>
       )}
-      <div className="card-body border-top">
-        <div className="card-title">
-          <h4 className="">Have questions?</h4>
-        </div>
-        Talk to us in our{" "}
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://slack.growthbook.io?ref=app-havequestions"
-        >
-          <strong>Slack channel</strong>
-        </a>
-      </div>
     </div>
   );
 }

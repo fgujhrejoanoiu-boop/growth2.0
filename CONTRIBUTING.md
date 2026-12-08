@@ -216,4 +216,4 @@ To resolve this, ensure you are not using a Python virtual environment and re-ru
 
 ## Getting Help
 
-Join our [Slack community](https://slack.growthbook.io?ref=contributing) if you need help getting set up or want to chat. We're also happy to hop on a call and do some pair programming.
+Use the [Growth 2.0 issue tracker](https://github.com/fgujhrejoanoiu-boop/growth2.0/issues) if you need help getting set up.

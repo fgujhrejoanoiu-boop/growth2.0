@@ -142,7 +142,7 @@ export default function InAppHelp() {
               style={{ background: "var(--violet-9)", color: "white" }}
             >
               <img
-                alt="GrowthBook"
+                alt="Growth 2.0"
                 src="/logo/growth-book-logomark-white.svg"
                 style={{ height: 22 }}
               />
@@ -159,13 +159,13 @@ export default function InAppHelp() {
                 iconPosition="right"
                 onClick={() =>
                   window.open(
-                    "https://slack.growthbook.io/?ref=app-top-nav",
+                    "https://github.com/fgujhrejoanoiu-boop/growth2.0/issues",
                     "_blank",
                     "noopener",
                   )
                 }
               >
-                Join the Slack community
+                Get help on GitHub
               </Button>
               <Button
                 variant="outline"

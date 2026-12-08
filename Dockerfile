@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:ecfaec9ed6d810b56388c508f4121597bfbba70d41a6dfeee4d8cad5f295fc32
 #
 # ============================================================================
-# GrowthBook on Docker Hardened Images (DHI)
+# Growth 2.0 on Docker Hardened Images (DHI)
 # ============================================================================
 # Distroless, continuously-patched hardened runtime base (no shell, no package
 # manager, non-root uid 1000) instead of node:24-slim. DHI images are
@@ -16,7 +16,6 @@
 # Building this file requires `docker login dhi.io` — that registry rejects
 # unauthenticated requests (even metadata reads) with a 401 that doesn't name
 # DHI. Any free Docker account works; see docs.growthbook.io/self-host#building-from-source.
-# Pulling the published growthbook/growthbook image needs no credentials.
 # ============================================================================
 
 ARG PYTHON_MAJOR=3.11
@@ -119,7 +118,7 @@ COPY packages/stats-ts/package.json ./packages/stats-ts/package.json
 # GB_SKIP_PREPARE: sdk-js and remote-saved-groups-csv-parser build themselves in
 # "prepare" for Git dependency installs; here their sources aren't copied yet,
 # and `pnpm build` builds them below.
-RUN GB_SKIP_PREPARE=1 pnpm install --frozen-lockfile --offline
+RUN GB_SKIP_PREPARE=1 MONGOMS_DISABLE_POSTINSTALL=1 pnpm install --frozen-lockfile --offline
 
 # Compile kerberos from source (its prebuilt binary crashes at require time on
 # the distroless runtime); before COPY packages so the layer caches per-lockfile.
@@ -247,6 +246,7 @@ ENV LD_LIBRARY_PATH="/opt/python/lib:/opt/pydeps:/opt/krb5deps:/usr/lib/x86_64-l
 # k8s — see the chart). The supervisor itself writes nothing to disk.
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV DISABLE_TELEMETRY=true
 
 # App code from the node build stage.
 COPY --from=nodebuild /usr/local/src/app/packages ./packages
@@ -268,7 +268,7 @@ COPY buildinfo* ./buildinfo
 
 # Build metadata.
 ARG DD_GIT_COMMIT_SHA=""
-ARG DD_GIT_REPOSITORY_URL=https://github.com/growthbook/growthbook.git
+ARG DD_GIT_REPOSITORY_URL=https://github.com/fgujhrejoanoiu-boop/growth2.0.git
 ARG DD_VERSION=""
 ENV DD_GIT_COMMIT_SHA=$DD_GIT_COMMIT_SHA \
     DD_GIT_REPOSITORY_URL=$DD_GIT_REPOSITORY_URL \

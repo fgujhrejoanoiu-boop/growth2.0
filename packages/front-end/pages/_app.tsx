@@ -223,7 +223,9 @@ function App({
     <>
       <GlobalFontStyles />
       <Head>
-        <title>GrowthBook</title>
+        <title>Growth 2.0</title>
+        <meta name="application-name" content="Growth 2.0" />
+        <meta property="og:site_name" content="Growth 2.0" />
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <AppearanceUIThemeProvider>
@@ -307,7 +309,7 @@ function App({
             ) : error ? (
               <Container mt="9">
                 <Callout status="error">
-                  Error Initializing GrowthBook:
+                  Error initializing Growth 2.0:
                   <br />
                   <br />
                   {error}

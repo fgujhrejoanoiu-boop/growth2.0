@@ -132,15 +132,15 @@ export default function PublicExperimentPage(props: PublicExperimentPageProps) {
       <Head>
         <title>
           {experiment?.name
-            ? `${experiment.name} | GrowthBook`
-            : "Experiment not found | GrowthBook"}
+            ? `${experiment.name} | Growth 2.0`
+            : "Experiment not found | Growth 2.0"}
         </title>
         <meta
           property="og:title"
           content={
             experiment?.name
-              ? `${isBandit ? "Bandit" : "Experiment"}: ${experiment?.name} | GrowthBook`
-              : "Experiment not found | GrowthBook"
+              ? `${isBandit ? "Bandit" : "Experiment"}: ${experiment?.name} | Growth 2.0`
+              : "Experiment not found | Growth 2.0"
           }
         />
         <meta

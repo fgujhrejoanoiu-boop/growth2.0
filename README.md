@@ -1,12 +1,13 @@
-<p align="center"><a href="https://www.growthbook.io"><img src="https://cdn.growthbook.io/growthbook-logo@2x.png" width="400px" alt="GrowthBook" /></a></p>
-<p align="center"><b>Open Source Feature Flags, Experimentation, and Product Analytics</b></p>
+# Growth 2.0
+
+Open-source feature flags, experimentation, and product analytics.
+
 <p align="center">
     <a href="https://github.com/fgujhrejoanoiu-boop/growth2.0/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fgujhrejoanoiu-boop/growth2.0/ci.yml?branch=main" alt="Build Status" height="22"/></a>
-    <a href="https://github.com/growthbook/growthbook/releases"><img src="https://img.shields.io/github/v/release/growthbook/growthbook?color=blue&sort=semver" alt="Release" height="22"/></a>
-    <a href="https://slack.growthbook.io?ref=readme-badge"><img src="https://img.shields.io/badge/slack-join-E01E5A?logo=slack" alt="Join us on Slack" height="22"/></a>
+    <a href="https://github.com/fgujhrejoanoiu-boop/growth2.0/releases"><img src="https://img.shields.io/github/v/release/fgujhrejoanoiu-boop/growth2.0?color=blue&sort=semver" alt="Release" height="22"/></a>
 </p>
 
-Create a free [GrowthBook Cloud](https://app.growthbook.io) account to get started quickly.
+Growth 2.0 is a standalone fork of GrowthBook. See the [dependency audit](DEPENDENCY_AUDIT.md) for build inputs and optional integrations.
 
 Build and run this standalone snapshot locally with Docker Compose. On Windows, run these commands in WSL 2 with Docker Desktop's WSL integration enabled.
 
@@ -27,9 +28,9 @@ docker compose --env-file .env.local -f docker-compose.local.yml up --build -d
 
 Open http://localhost:3000. The API runs on http://localhost:3100. The local stack builds the app from `Dockerfile.local` using public Node and Python base images and keeps MongoDB and uploads in Docker volumes.
 
-For optional email, storage, and authentication settings, see the [environment variable reference](https://docs.growthbook.io/self-host/env). The upstream production `Dockerfile` uses hardened bases from `dhi.io` and requires `docker login dhi.io`.
+For optional email, storage, and authentication settings, see the [environment variable reference](https://docs.growthbook.io/self-host/env). To use the hardened `Dockerfile`, run `docker login dhi.io` and then `docker compose --env-file .env.local up --build -d`. The Compose app image is tagged `ghcr.io/fgujhrejoanoiu-boop/growth2.0:latest`. To include the optional SDK proxy, add `-f docker-compose.proxy.yml` to that Compose command.
 
-[![GrowthBook Screenshot](/features-screenshot.png)](https://www.growthbook.io)
+![Feature flags screenshot](/features-screenshot.png)
 
 ## Our Philosophy
 
@@ -54,11 +55,7 @@ We want to give all companies the flexibility and power of a fully-featured in-h
 
 View the [GrowthBook Docs](https://docs.growthbook.io) for info on how to configure and use the platform.
 
-Join [our Slack community](https://slack.growthbook.io?ref=readme-support) if you get stuck, want to chat, or are thinking of a new feature.
-
-Or email us at [hello@growthbook.io](mailto:hello@growthbook.io) if Slack isn't your thing.
-
-We're here to help - and to make GrowthBook even better!
+Ask for help or report a bug in the [Growth 2.0 issue tracker](https://github.com/fgujhrejoanoiu-boop/growth2.0/issues).
 
 ## Contributors
 
@@ -66,12 +63,8 @@ We ❤️ all contributions, big and small!
 
 Read [CONTRIBUTING.md](/CONTRIBUTING.md) for how to set up your local development environment.
 
-If you want to, you can reach out via [Slack](https://slack.growthbook.io?ref=readme-contributing) or [email](mailto:hello@growthbook.io) and we'll set up a pair programming session to get you started.
-
 ## License
 
 GrowthBook is an Open Core product. The bulk of the code is under the permissive MIT license. There are several directories that are governed under a separate commercial license, the GrowthBook Enterprise License.
 
 View the `LICENSE` file in this repository for the full text and details.
-
-![GrowthBook Repository Stats](https://repobeats.axiom.co/api/embed/13ffc63ec5ce7fe45efa95dd326d9185517f0a15.svg "GrowthBook Repository Stats")

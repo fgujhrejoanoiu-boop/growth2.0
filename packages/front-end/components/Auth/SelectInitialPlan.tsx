@@ -9,6 +9,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { useForm, UseFormReturn } from "react-hook-form";
 import { TaxIdType, StripeAddress } from "shared/types/subscriptions";
+import ProductLogo from "@/components/ProductLogo";
 import Text from "@/ui/Text";
 import Heading from "@/ui/Heading";
 import { useAuth } from "@/services/auth";
@@ -34,12 +35,13 @@ export type InitialPlanOptions = "" | "starter" | "pro";
 const leftside = (
   <Flex direction="column" justify="between" height="100%" p="6">
     <Box>
-      <a href="https://www.growthbook.io" target="_blank" rel="noreferrer">
-        <img
-          src="/logo/growth-book-logo-white.svg"
-          style={{ maxWidth: "150px" }}
-          alt="GrowthBook"
-        />
+      <a
+        href="https://github.com/fgujhrejoanoiu-boop/growth2.0"
+        target="_blank"
+        rel="noreferrer"
+        style={{ color: "inherit" }}
+      >
+        <ProductLogo light />
       </a>
     </Box>
     <Box>

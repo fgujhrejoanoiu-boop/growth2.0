@@ -6,7 +6,9 @@ services:
       - MONGO_INITDB_ROOT_PASSWORD=password
 
   growthbook:
-    image: "growthbook/growthbook:latest"
+    build: .
+    image: ghcr.io/fgujhrejoanoiu-boop/growth2.0:latest
+    pull_policy: build
     ports:
       - "3000:3000"
       - "3100:3100"
@@ -14,6 +16,9 @@ services:
       - mongo
     environment:
       - MONGODB_URI=mongodb://root:password@mongo:27017/growthbook?authSource=admin
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env.local}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:?Set ENCRYPTION_KEY in .env.local}
+      - DISABLE_TELEMETRY=${DISABLE_TELEMETRY:-true}
       # Proxy settings
       - PROXY_ENABLED=1
       - PROXY_HOST_INTERNAL=http://proxy:3300

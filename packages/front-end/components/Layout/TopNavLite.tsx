@@ -8,6 +8,7 @@ import {
   PiSunDim,
 } from "react-icons/pi";
 import { useMemo } from "react";
+import ProductLogo from "@/components/ProductLogo";
 import Breadcrumbs from "@/ui/Breadcrumbs";
 import { safeLogout } from "@/services/auth";
 import { useUser } from "@/services/UserContext";
@@ -168,27 +169,11 @@ export default function TopNavLite({ pageTitle }: { pageTitle?: string }) {
   return (
     <div className={`navbar ${styles.topbarlite}`}>
       <Head>
-        <title>GrowthBook</title>
+        <title>Growth 2.0</title>
       </Head>
       <div style={{ width: 240 }}>
         <Link href="/">
-          {theme === "dark" ? (
-            <>
-              <img
-                alt="GrowthBook"
-                src="/logo/growth-book-logo-white.svg"
-                style={{ width: 160, height: 30, marginLeft: 4, marginTop: -8 }}
-              />
-            </>
-          ) : (
-            <>
-              <img
-                alt="GrowthBook"
-                src="/logo/growth-book-logo-color.svg"
-                style={{ width: 160, height: 30, marginLeft: 4, marginTop: -8 }}
-              />
-            </>
-          )}
+          <ProductLogo light={theme === "dark"} />
         </Link>
       </div>
       {renderTitleOrBreadCrumb()}

@@ -2,9 +2,9 @@ apiVersion: v2
 name: growthbook
 description: Open Source Feature Flags, Experimentation, and Product Analytics
 icon: https://avatars.githubusercontent.com/u/65404594
-home: https://www.growthbook.io/
+home: https://github.com/fgujhrejoanoiu-boop/growth2.0
 sources:
-  - https://github.com/growthbook/growthbook/
+  - https://github.com/fgujhrejoanoiu-boop/growth2.0/
 
 type: application
 

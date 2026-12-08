@@ -49,14 +49,13 @@ export const OAUTH_REFRESH_TOKEN_TTL_SECONDS = parseEnvInt(
   { name: "OAUTH_REFRESH_TOKEN_TTL_SECONDS", min: 60 },
 );
 
-export const DISABLE_TELEMETRY = process.env.DISABLE_TELEMETRY;
+export const DISABLE_TELEMETRY = process.env.DISABLE_TELEMETRY || "true";
 export const INGESTOR_HOST = process.env.INGESTOR_HOST || "";
 
 export function isGrowthBookTelemetryEnabled(): boolean {
-  if (DISABLE_TELEMETRY === "debug") return false;
-  if (DISABLE_TELEMETRY === "enable-with-debug") return true;
-  if (DISABLE_TELEMETRY) return false;
-  return true;
+  return (
+    DISABLE_TELEMETRY === "false" || DISABLE_TELEMETRY === "enable-with-debug"
+  );
 }
 
 export function isGrowthBookTelemetryDebug(): boolean {

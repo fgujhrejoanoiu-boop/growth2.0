@@ -57,7 +57,7 @@ export default function RadioCardsStories() {
             description: "This is a description",
             avatar: (
               <Avatar radius="small">
-                <img src="https://app.growthbook.io/logo/growth-book-logomark-white.svg" />
+                <img src="/logo/growth-book-logomark-white.svg" />
               </Avatar>
             ),
           },

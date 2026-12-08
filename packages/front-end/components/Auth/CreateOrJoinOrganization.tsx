@@ -9,6 +9,7 @@ import {
   CreateOrganizationPostBody,
 } from "shared/types/organization";
 import { Box, Flex } from "@radix-ui/themes";
+import ProductLogo from "@/components/ProductLogo";
 import { useUser } from "@/services/UserContext";
 import track from "@/services/track";
 import { useAuth } from "@/services/auth";
@@ -133,16 +134,17 @@ const CreateOrJoinOrganization: FC<{
   const leftside = (
     <Flex direction="column" justify="between" height="100%" p="6">
       <Box>
-        <a href="https://www.growthbook.io" target="_blank" rel="noreferrer">
-          <img
-            src="/logo/growth-book-logo-white.svg"
-            style={{ maxWidth: "150px" }}
-            alt="GrowthBook"
-          />
+        <a
+          href="https://github.com/fgujhrejoanoiu-boop/growth2.0"
+          target="_blank"
+          rel="noreferrer"
+          style={{ color: "inherit" }}
+        >
+          <ProductLogo light />
         </a>
       </Box>
       <Box>
-        <h1 className="title h1">Welcome to GrowthBook!</h1>
+        <h1 className="title h1">Welcome to Growth 2.0!</h1>
         {showCreate || showJoin ? (
           <p>
             You aren&apos;t part of an organization yet. <br />
@@ -164,7 +166,7 @@ const CreateOrJoinOrganization: FC<{
 
     return `We found ${
       orgs.length === 1 ? "your organization" : "possible organizations for you"
-    } on GrowthBook!`;
+    } on Growth 2.0!`;
   };
 
   const subtitleCopy = (orgs) => {

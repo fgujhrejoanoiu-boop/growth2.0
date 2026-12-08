@@ -146,7 +146,7 @@ const ExperimentsGetStarted = (): React.ReactElement => {
                         </a>{" "}
                         or{" "}
                         <a
-                          href="https://github.com/growthbook/growthbook/issues/new"
+                          href="https://github.com/fgujhrejoanoiu-boop/growth2.0/issues/new"
                           target="_blank"
                           rel="noreferrer"
                         >
