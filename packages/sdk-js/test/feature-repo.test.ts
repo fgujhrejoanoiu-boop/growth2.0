@@ -110,6 +110,7 @@ describe("feature-repo", () => {
     });
   });
   afterEach(async () => {
+    jest.useRealTimers();
     await clearCache();
   });
 
@@ -193,6 +194,8 @@ describe("feature-repo", () => {
   });
 
   it("uses cache and can refresh manually", async () => {
+    jest.useFakeTimers();
+
     // Value from api is "initial"
     const features = {
       foo: {
@@ -205,13 +208,15 @@ describe("feature-repo", () => {
       apiHost: "https://fakeapi.sample.io",
       clientKey: "qwerty1234",
     });
-    await sleep(20);
+    await jest.advanceTimersByTimeAsync(20);
     // Initial value of feature should be null
     expect(growthbook.evalFeature("foo").value).toEqual(null);
     expect(f.mock.calls.length).toEqual(0);
 
     // Once features are loaded, value should be from the fetch request
-    await growthbook.loadFeatures();
+    const load = growthbook.loadFeatures();
+    await jest.advanceTimersByTimeAsync(50);
+    await load;
     expect(growthbook.evalFeature("foo").value).toEqual("initial");
     expect(f.mock.calls.length).toEqual(1);
 
@@ -255,9 +260,11 @@ describe("feature-repo", () => {
     await growthbook.refreshFeatures();
     expect(f.mock.calls.length).toEqual(1);
 
-    // Wait a bit for cache to become stale and refresh again
-    await sleep(100);
-    await growthbook.refreshFeatures();
+    // Advance past the cache TTL and allow the refresh request to complete.
+    await jest.advanceTimersByTimeAsync(101);
+    const refresh = growthbook.refreshFeatures();
+    await jest.advanceTimersByTimeAsync(50);
+    await refresh;
     expect(f.mock.calls.length).toEqual(2);
 
     // The instance being updated should get the new value

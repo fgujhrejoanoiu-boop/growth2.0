@@ -88,9 +88,10 @@ jobs:
 
       - name: Install python dependencies
         run: |
-          pip install pipx
-          pipx install poetry==1.8.5
-          poetry config virtualenvs.in-project true
+          python -m venv "$RUNNER_TEMP/stats-poetry"
+          "$RUNNER_TEMP/stats-poetry/bin/python" -m pip install poetry==1.8.5
+          echo "$RUNNER_TEMP/stats-poetry/bin" >> "$GITHUB_PATH"
+          echo "POETRY_VIRTUALENVS_IN_PROJECT=true" >> "$GITHUB_ENV"
         env:
           CI: true
 
