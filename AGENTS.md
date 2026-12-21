@@ -137,3 +137,13 @@ The detailed reference material lives under `.agents/guides/`. Read the relevant
 - Legacy model migrations: `.agents/guides/backend/legacy-model-migration-patterns.md`
 - Docs (Mintlify MDX): `.agents/guides/docs.md`
 - Backport (patch) releases: `.agents/guides/backport-releases.md`
+
+## Growth 2.0 Exact 100% 4-Layer Production Standard
+
+All feature work on `growth2.0` must satisfy `docs/engineering/verification.md`:
+
+- **Layer 1:** Real Mongoose/MongoDB models + idempotent SQL DDL migrations + live DB repositories (zero volatile in-memory `Map` adapters in production routes).
+- **Layer 2:** Real `node:crypto` (HMAC-SHA256, AES-256-GCM, SHA-256, `timingSafeEqual`; zero FNV-1a/MD5), per-tenant isolation, circuit breakers, rate limiters, Idempotency-Key deduplication, optimistic locking (`409`), immutable usage ledgers, CloudEvents 1.0, and SSE streaming.
+- **Layer 3:** Centralized fail-closed `packages/back-end/src/services/growth2AuthGuard.ts` (real DB API key SHA-256 lookup + real org membership + validated env secrets; never trust raw `x-tenant-id`/`x-actor-id`/`x-actor-roles`/`x-actor-permissions`) + 1 dedicated Zod-validated route per feature + exact roadmap slug alias.
+- **Layer 4:** Mounted interactive CRUD UI page in `packages/front-end/pages/growth2/` wired via authenticated `fetch()` + positive and negative regression tests verified by `scripts/ci/verify-pr-evidence.mjs --test-report`.
+- **Tracker Safety:** Always use `Part of #2` or `Part of #3` (never `Closes #2` or `Fixes #3`).

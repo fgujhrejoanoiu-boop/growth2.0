@@ -1,0 +1,9 @@
+# Governance & Security Critical Paths
+.github/workflows/ @fgujhrejoanoiu-boop
+scripts/ci/ @fgujhrejoanoiu-boop
+ci/ @fgujhrejoanoiu-boop
+docs/engineering/ @fgujhrejoanoiu-boop
+packages/back-end/src/services/growth2AuthGuard.ts @fgujhrejoanoiu-boop
+AGENTS.md @fgujhrejoanoiu-boop
+CONTRIBUTING.md @fgujhrejoanoiu-boop
+CODEOWNERS @fgujhrejoanoiu-boop
