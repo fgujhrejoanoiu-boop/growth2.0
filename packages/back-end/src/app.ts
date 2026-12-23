@@ -450,6 +450,7 @@ const GROWTHBOOK_TRACKING_HEADERS = [
 ] as const;
 
 const INTERNAL_API_ALLOWED_HEADERS = [
+  "Idempotency-Key",
   "Content-Type",
   "Authorization",
   "X-Organization",

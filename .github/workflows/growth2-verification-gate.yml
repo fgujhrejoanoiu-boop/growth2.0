@@ -58,7 +58,26 @@ jobs:
     needs: [policy]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: growthtest
+          POSTGRES_PASSWORD: growthtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U growthtest"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      GROWTH2_TEST_PG_URL: postgres://growthtest:growthtest@127.0.0.1:5432/postgres
+      GROWTH2_TEST_MONGO_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      NEXT_TELEMETRY_DISABLED: "1"
+      CIRCLE_NODE_TOTAL: "2"
+      RAYON_NUM_THREADS: "2"
+      MONGOMS_SYSTEM_BINARY: /tmp/growth2-mongod
+      MONGOMS_VERSION: "7.0.28"
     permissions:
       contents: read
     steps:
@@ -89,23 +108,43 @@ jobs:
           node-version: "24"
           cache: "pnpm"
 
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile --filter back-end... --filter shared... --filter @growthbook/remote-saved-groups-csv-parser... --filter .
+      - name: Install pinned workspace
+        run: pnpm install --frozen-lockfile
 
-      - name: Build Shared Packages
+      - name: Start disposable MongoDB 7 replica set
         run: |
-          pnpm --filter @growthbook/growthbook build
-          pnpm --filter shared build
-          pnpm --filter stats-ts build
-          pnpm --filter @growthbook/remote-saved-groups-csv-parser build
+          docker run -d --name growth2-db -p 127.0.0.1:27017:27017 mongo:7.0.28 --replSet rs0 --bind_ip_all
+          timeout 60 bash -c 'until docker exec growth2-db mongosh --quiet --eval "db.adminCommand({ping:1}).ok"; do sleep 1; done'
+          docker exec growth2-db mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          timeout 60 bash -c 'until docker exec growth2-db mongosh --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+          docker cp growth2-db:/usr/bin/mongod "$MONGOMS_SYSTEM_BINARY"
+          "$MONGOMS_SYSTEM_BINARY" --version
 
-      - name: Strict Typecheck
+      - name: Build dependencies and check both applications
         env:
-          GOMEMLIMIT: 1400MiB
-        run: pnpm --filter back-end exec tsgo --noEmit --singleThreaded
+          GOMEMLIMIT: 2800MiB
+        run: |
+          pnpm build:deps
+          pnpm --filter back-end exec tsgo --noEmit --singleThreaded
+          pnpm --filter front-end exec tsgo --noEmit --singleThreaded
 
-      - name: Run Auth Guard & Policy Tests with JSON Report
+      - name: Verify PostgreSQL replay and tenant policies
+        run: node --test packages/back-end/integration/growth2-postgres.mjs
+
+      - name: Verify authentication, concurrency and console behavior
         run: |
           node --test scripts/ci/verify-pr-evidence.test.mjs
-          pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --json --outputFile=/tmp/growth2-gate-report.json --runTestsByPath test/services/growth2AuthGuard.test.ts
+          pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --runInBand --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
           node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/growth2-gate-report.json
+          pnpm --filter front-end exec vitest run test/growth2Console.test.tsx
+
+      - name: Build production and exercise all 16 authenticated consoles
+        env:
+          NODE_OPTIONS: --max-old-space-size=5400
+        run: |
+          pnpm --filter back-end build
+          pnpm --filter front-end exec next build --experimental-build-mode compile
+          pnpm --filter front-end exec next build --experimental-build-mode generate
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node packages/back-end/integration/growth2-browser.mjs
