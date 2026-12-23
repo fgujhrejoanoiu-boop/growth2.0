@@ -1,14 +1,14 @@
 import "./environment";
-import {
-  destroyGrowthBookClient,
-  initializeGrowthBookClient,
-} from "back-end/src/services/growthbook";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import request from "supertest";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
+import {
+  destroyGrowthBookClient,
+  initializeGrowthBookClient,
+} from "back-end/src/services/growthbook";
 import {
   sealConfiguration,
   openConfiguration,

@@ -61,7 +61,7 @@ pnpm --filter front-end exec vitest run test/growth2Console.test.tsx
 pnpm --filter back-end build
 pnpm --filter front-end exec next build --experimental-build-mode compile
 pnpm --filter front-end exec next build --experimental-build-mode generate
-node packages/back-end/integration/growth2-browser.mjs
+node packages/back-end/test/growth2-browser.mjs
 ```
 
 Install Playwright 1.62.1 with Chromium in the runner's Node resolution path for the last step. Use `GROWTH2_CHROMIUM` for an existing compatible executable. The test launches an isolated database and the two production servers on loopback ports 3300 and 3310. It registers a fresh workspace and exercises all sixteen batch consoles. The repository-wide CI, coverage and security checks remain independent of these focused tests.
