@@ -70,7 +70,13 @@ export function discoverFeatureRoutes(
   try {
     names = readdirSync(directory);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+    // Native filesystem errors may come from a different VM context.
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "ENOENT"
+    )
       return [];
     throw error;
   }
