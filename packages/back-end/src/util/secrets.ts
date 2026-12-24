@@ -600,3 +600,11 @@ export const secretsReplacer = (
     );
   }) as SecretsReplacer;
 };
+
+// Keep R16 credentials separate from JWT and database credentials. A previous
+// key is optional during a controlled migration or an overlapping rotation.
+export const GROWTH2_SIGNING_SECRET = process.env.GROWTH2_SIGNING_SECRET;
+export const GROWTH2_PREVIOUS_SIGNING_SECRET =
+  process.env.GROWTH2_PREVIOUS_SIGNING_SECRET;
+export const GROWTH2_PREVIOUS_ENCRYPTION_KEY =
+  process.env.GROWTH2_PREVIOUS_ENCRYPTION_KEY;

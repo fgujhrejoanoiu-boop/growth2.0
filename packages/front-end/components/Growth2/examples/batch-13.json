@@ -1,0 +1,77 @@
+{
+  "R16-F61": {
+    "name": "Global Active-Active Sync",
+    "environmentKey": "production",
+    "regions": [
+      {
+        "regionId": "us-east-1",
+        "revisionId": 42,
+        "healthy": true,
+        "flagCount": 310
+      },
+      {
+        "regionId": "eu-central-1",
+        "revisionId": 42,
+        "healthy": true,
+        "flagCount": 310
+      },
+      {
+        "regionId": "ap-south-1",
+        "revisionId": 40,
+        "healthy": true,
+        "flagCount": 308
+      }
+    ]
+  },
+  "R16-F62": {
+    "name": "12-SDK Hash Conformance Gate",
+    "seed": "exp_seed_2026",
+    "vectors": [
+      {
+        "vectorId": "v1",
+        "hashKey": "anon_user_001",
+        "sdkBuckets": [
+          {
+            "sdkName": "ts",
+            "reportedBucket": 0.5
+          },
+          {
+            "sdkName": "rust",
+            "reportedBucket": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  "R16-F63": {
+    "name": "Hero CTA Zero-CLS Rewrite",
+    "experimentKey": "hero_cta_v3",
+    "variationKey": "variant_b",
+    "overrides": [
+      {
+        "selector": "#hero-cta",
+        "textContent": "Start Free Trial",
+        "cssRule": "background:#2563eb"
+      }
+    ]
+  },
+  "R16-F64": {
+    "name": "Checkout v9 Canary Ramp",
+    "rolloutKey": "checkout_v9",
+    "currentPct": 10,
+    "rampSchedulePct": [1, 5, 10, 25, 50, 100],
+    "sampleSize": 25000,
+    "minSampleSize": 5000,
+    "baseline5xxPct": 0.1,
+    "observed5xxPct": 0.12,
+    "max5xxDeltaPct": 2
+  },
+  "R16-F65": {
+    "name": "Purchase Pixel Health",
+    "streamKey": "pixel_purchase_v2",
+    "seasonalBaselineRate": 1000,
+    "observedRates": [990, 1010, 985, 995],
+    "ewmaAlpha": 0.3,
+    "dropThresholdPct": 25
+  }
+}

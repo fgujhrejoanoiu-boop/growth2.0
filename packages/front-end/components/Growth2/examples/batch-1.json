@@ -1,0 +1,117 @@
+{
+  "R16-F01": {
+    "name": "Prompt Eval Run",
+    "experimentKey": "exp_prompt_v1",
+    "arms": [
+      {
+        "armId": "control",
+        "promptTemplate": "Summarize concisely.",
+        "modelName": "gemini-2.5-flash",
+        "scores": [0.72, 0.75, 0.78],
+        "tokenUsage": 420
+      },
+      {
+        "armId": "treatment",
+        "promptTemplate": "Summarize concisely with structured bullets.",
+        "modelName": "gemini-2.5-pro",
+        "scores": [0.85, 0.88, 0.91],
+        "tokenUsage": 510
+      }
+    ],
+    "tokenBudgetLimit": 50000
+  },
+  "R16-F02": {
+    "name": "Checkout Edge Flag",
+    "flagKey": "checkout_fast_path",
+    "subjectId": "usr_1001",
+    "attributes": {
+      "plan": "pro",
+      "region": "us-east"
+    },
+    "rules": [
+      {
+        "attribute": "plan",
+        "operator": "eq",
+        "value": "pro"
+      }
+    ],
+    "rolloutPercentage": 100,
+    "enabledValue": {
+      "variant": "fast"
+    },
+    "defaultValue": {
+      "variant": "control"
+    }
+  },
+  "R16-F03": {
+    "name": "Revenue CUPED Adjustment",
+    "metricKey": "rev_per_user",
+    "observations": [
+      {
+        "unitId": "u1",
+        "preMetricX": 10,
+        "postMetricY": 12
+      },
+      {
+        "unitId": "u2",
+        "preMetricX": 20,
+        "postMetricY": 23
+      },
+      {
+        "unitId": "u3",
+        "preMetricX": 30,
+        "postMetricY": 31
+      }
+    ],
+    "ridgeLambda": 0.01
+  },
+  "R16-F04": {
+    "name": "mSPRT Conversion Check",
+    "experimentKey": "exp_signup_flow",
+    "controlN": 2000,
+    "treatmentN": 2000,
+    "controlMean": 0.12,
+    "treatmentMean": 0.155,
+    "controlVariance": 0.1056,
+    "treatmentVariance": 0.1309,
+    "alpha": 0.05,
+    "tauSq": 0.01
+  },
+  "R16-F05": {
+    "name": "Homepage Slate Ranking",
+    "policyKey": "home_slate_v2",
+    "contextVector": [0.8, 0.2, 0.5],
+    "explorationAlpha": 0.5,
+    "slateSize": 2,
+    "arms": [
+      {
+        "armId": "card_a",
+        "weights": [0.9, 0.1, 0.3],
+        "bias": 0.1,
+        "uncertaintyVariance": 0.05
+      },
+      {
+        "armId": "card_b",
+        "weights": [0.4, 0.7, 0.2],
+        "bias": 0.05,
+        "uncertaintyVariance": 0.08
+      }
+    ],
+    "policyNodes": [
+      {
+        "id": "guard",
+        "ruleType": "eligibility"
+      },
+      {
+        "id": "rank",
+        "ruleType": "linucb"
+      }
+    ],
+    "policyEdges": [
+      {
+        "from": "guard",
+        "to": "rank"
+      }
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+name: Growth2 Verification Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: growth2-verification-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Growth2 Policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@f4a75cfd619ee5ce8d5b864b0d183aff3c69b55a # v2.13.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Run PR Evidence Validator Self-Tests
+        run: node --test scripts/ci/verify-pr-evidence.test.mjs
+
+      - name: Validate Non-Draft PR Evidence & Diff
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$PR_BODY" > /tmp/pr-body.md
+          git diff "${BASE_SHA}...${HEAD_SHA}" > /tmp/pr.diff
+          node scripts/ci/verify-pr-evidence.mjs --pr-body /tmp/pr-body.md --diff /tmp/pr.diff
+
+  verification:
+    name: Growth2 Verification Gate
+    needs: [policy]
+    # Still report a failed policy, but allow superseded jobs to stop.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: growthtest
+          POSTGRES_PASSWORD: growthtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U growthtest"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      GROWTH2_TEST_PG_URL: postgres://growthtest:growthtest@127.0.0.1:5432/postgres
+      GROWTH2_TEST_MONGO_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      NEXT_TELEMETRY_DISABLED: "1"
+      CIRCLE_NODE_TOTAL: "2"
+      RAYON_NUM_THREADS: "2"
+      MONGOMS_SYSTEM_BINARY: /tmp/growth2-mongod
+      MONGOMS_VERSION: "7.0.28"
+    permissions:
+      contents: read
+    steps:
+      - name: Fail if Policy Job Failed
+        if: needs.policy.result != 'success'
+        run: |
+          echo "Policy job did not succeed (result=${{ needs.policy.result }})."
+          exit 1
+
+      - name: Harden Runner
+        uses: step-security/harden-runner@f4a75cfd619ee5ce8d5b864b0d183aff3c69b55a # v2.13.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install pinned workspace
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: "1"
+        run: pnpm install --frozen-lockfile
+
+      - name: Start disposable MongoDB 7 replica set
+        run: |
+          docker run -d --name growth2-db -p 127.0.0.1:27017:27017 mongo:7.0.28 --replSet rs0 --bind_ip_all
+          timeout 60 bash -c 'until docker exec growth2-db mongosh --quiet --eval "db.adminCommand({ping:1}).ok"; do sleep 1; done'
+          docker exec growth2-db mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          timeout 60 bash -c 'until docker exec growth2-db mongosh --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+          docker cp growth2-db:/usr/bin/mongod "$MONGOMS_SYSTEM_BINARY"
+          "$MONGOMS_SYSTEM_BINARY" --version
+
+      - name: Build dependencies and check both applications
+        env:
+          GOMEMLIMIT: 2800MiB
+        run: |
+          pnpm build:deps
+          pnpm --filter back-end exec tsgo --noEmit --singleThreaded
+          pnpm --filter front-end exec tsgo --noEmit --singleThreaded
+
+      - name: Verify PostgreSQL replay and tenant policies
+        run: node --test packages/back-end/integration/growth2-postgres.mjs
+
+      - name: Verify authentication, concurrency and console behavior
+        timeout-minutes: 8
+        run: |
+          node --test scripts/ci/verify-pr-evidence.test.mjs
+          pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --runInBand --detectOpenHandles --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
+          node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/growth2-gate-report.json
+          pnpm --filter front-end exec vitest run test/growth2Console.test.tsx
+
+      - name: Build production and exercise all 16 authenticated consoles
+        env:
+          NODE_OPTIONS: --max-old-space-size=5400
+        run: |
+          pnpm --filter back-end build
+          pnpm --filter front-end exec next build --experimental-build-mode compile
+          pnpm --filter front-end exec next build --experimental-build-mode generate
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node packages/back-end/test/growth2-browser.mjs
