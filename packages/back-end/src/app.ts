@@ -10,6 +10,7 @@ import express, {
   Response,
 } from "express";
 import cors from "cors";
+import mongoose from "mongoose";
 import asyncHandler from "express-async-handler";
 import compression from "compression";
 import * as Sentry from "@sentry/node";
@@ -19,6 +20,7 @@ import { populationDataRouter } from "back-end/src/routers/population-data/popul
 import decisionCriteriaRouter from "back-end/src/enterprise/routers/decision-criteria/decision-criteria.router";
 import { revisionRouter } from "back-end/src/routers/revision/revision.router";
 import { scrubRevisionResponses } from "back-end/src/routers/revision/scrubRevisionResponses";
+import { createReadinessProbe } from "./services/readiness";
 import { usingFileConfig } from "./init/config";
 import { AuthRequest } from "./types/AuthRequest";
 import {
@@ -257,14 +259,33 @@ if (stringToBoolean(process.env.PYTHON_SERVER_MODE)) {
 app.use(cookieParser());
 app.use(rejectQueryOperators);
 
-// Health check route  (does not require JWT or cors)
+// Keep liveness independent of the database so an outage does not cause
+// an orchestrator to restart all instances at the same time.
 app.get("/healthcheck", (req, res) => {
-  // TODO: more robust health check?
   res.status(200).json({
     status: 200,
     healthy: true,
   });
 });
+
+const databaseReady = createReadinessProbe(async () => {
+  if (mongoose.connection.readyState !== 1) return false;
+  const result = await mongoose.connection.db.command(
+    { ping: 1 },
+    { maxTimeMS: 1000 },
+  );
+  return result.ok === 1;
+});
+
+app.get(
+  "/healthz",
+  asyncHandler(async (_req, res) => {
+    const healthy = await databaseReady();
+    const status = healthy ? 200 : 503;
+    res.set("Cache-Control", "no-store");
+    res.status(status).json({ status, healthy });
+  }),
+);
 
 app.get("/favicon.ico", (req, res) => {
   res.status(404).send("");

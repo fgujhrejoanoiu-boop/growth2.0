@@ -75,6 +75,7 @@ try {
     ),
   );
   await Promise.all([
+    ready(apiHost + "/healthz"),
     ready(apiHost + "/auth/hasorgs"),
     ready(appOrigin + "/api/init"),
   ]);

@@ -106,6 +106,15 @@ beforeAll(async () => {
     })),
   );
 });
+test("reports process liveness and database readiness without exposing metadata", async () => {
+  for (const path of ["/healthcheck", "/healthz"]) {
+    const response = await request(app).get(path).expect(200);
+    expect(response.body).toEqual({ status: 200, healthy: true });
+    if (path === "/healthz")
+      expect(response.headers["cache-control"]).toBe("no-store");
+  }
+});
+
 afterAll(async () => {
   if (mongoose.connection.readyState === 1) {
     await waitForIndexes();

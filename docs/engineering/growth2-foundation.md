@@ -10,6 +10,10 @@ The foundation stores versioned configurations for the 80 R16 contracts. Saving 
 4. Deploy the API before the client. With a test organization, verify the catalog, one saved configuration, replay, a denied cross-tenant read and a stale archive. Check alerts for sustained 429 and 503 responses. On rollback stop writes to both Growth2 prefixes at ingress, pause dispatchers, drain outstanding requests and roll back client and API together. Retain additive schema changes, policies, usage history, current and previous keys. Restoring a backup requires reconciling acknowledged writes and downstream events before resuming.
 5. Existing execution records do not appear in configuration lists. Review legacy data before cutover. Old rows without a matching request hash must not be treated as an idempotent success. Do not delete those rows or relax integrity checks to make a replay pass.
 
+## Probe configuration
+
+Keep `GET /healthcheck` as process liveness. Configure the load balancer to probe `GET /healthz` every 15 seconds. It returns 200 when the current MongoDB connection answers a primary ping and 503 if disconnected, timed out or unavailable. The deadline is 1.5 seconds. Instances share a probe across concurrent calls within each process and cache the result for one second after completion. A timed-out operation cannot mark an instance healthy with its late result. Require a fresh successful probe before routing traffic again. Alert on sustained readiness loss independently of provider failures. Use the authenticated configuration and replay checks above to verify transaction capability during rollout.
+
 ## Key rotation
 
 Deploy a coordinated key overlap across all replicas. Retain the old values in `GROWTH2_PREVIOUS_ENCRYPTION_KEY` and `GROWTH2_PREVIOUS_SIGNING_SECRET` while deploying the new active keys. Drain old writers and keep unrotated readers away from new ciphertext. The application-wide encryption key also protects non-Growth2 data. Follow the existing application key migration procedure for those records during the same change window.
