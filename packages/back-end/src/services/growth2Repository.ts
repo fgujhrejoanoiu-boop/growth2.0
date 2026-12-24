@@ -121,6 +121,16 @@ export class Growth2Repository<R extends Growth2Record> {
         "TENANT_MISMATCH",
         "Event tenant does not match the record.",
       );
+    if (
+      event.specversion !== "1.0" ||
+      event.source !== "/growth2_0/" + featureId.toLowerCase() ||
+      (event.data.featureId !== undefined && event.data.featureId !== featureId)
+    )
+      throw new Growth2DomainError(
+        400,
+        "INVALID_EVENT_SCOPE",
+        "Event version or feature does not match the record.",
+      );
     const common = {
       tenantId,
       recordId,

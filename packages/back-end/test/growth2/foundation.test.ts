@@ -379,6 +379,22 @@ test.each(
       auditChecksum: sha256Hex("a"),
       decisionHmac: sha256Hex("b"),
     };
+    for (const invalidEvent of [
+      { ...cloudEvent, source: "/growth2_0/unknown" },
+      { ...cloudEvent, data: { featureId: "R16-F99" } },
+    ]) {
+      await expect(
+        repo.createWithIdempotency({ ...input, cloudEvent: invalidEvent }),
+      ).rejects.toMatchObject({ statusCode: 400, code: "INVALID_EVENT_SCOPE" });
+    }
+    await expect(
+      repo.createWithIdempotency({
+        ...input,
+        cloudEvent: { ...cloudEvent, tenantid: tenantB },
+      }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect(await repo.listActive(tenantId, featureId)).toHaveLength(0);
+    expect(await repo.getTotalUnitsConsumed(tenantId, featureId)).toBe(0);
     const [first, second] = await Promise.all([
       repo.createWithIdempotency(input),
       repo.createWithIdempotency(input),
