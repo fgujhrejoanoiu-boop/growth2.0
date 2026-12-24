@@ -55,7 +55,7 @@ pnpm --filter back-end exec tsgo --noEmit --singleThreaded
 pnpm --filter front-end exec tsgo --noEmit --singleThreaded
 node --test scripts/ci/verify-pr-evidence.test.mjs
 node --test packages/back-end/integration/growth2-postgres.mjs
-pnpm --filter back-end exec jest --runInBand --globalSetup="" --globalTeardown="" --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
+pnpm --filter back-end exec jest --runInBand --detectOpenHandles --globalSetup="" --globalTeardown="" --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
 node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/growth2-gate-report.json
 pnpm --filter front-end exec vitest run test/growth2Console.test.tsx
 pnpm --filter back-end build

@@ -29,13 +29,13 @@ jobs:
           egress-policy: audit
 
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
 
@@ -93,7 +93,7 @@ jobs:
           egress-policy: audit
 
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -101,12 +101,14 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           cache: "pnpm"
 
       - name: Install pinned workspace
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: "1"
         run: pnpm install --frozen-lockfile
 
       - name: Start disposable MongoDB 7 replica set
@@ -132,7 +134,7 @@ jobs:
       - name: Verify authentication, concurrency and console behavior
         run: |
           node --test scripts/ci/verify-pr-evidence.test.mjs
-          pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --runInBand --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
+          pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --runInBand --detectOpenHandles --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
           node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/growth2-gate-report.json
           pnpm --filter front-end exec vitest run test/growth2Console.test.tsx
 
