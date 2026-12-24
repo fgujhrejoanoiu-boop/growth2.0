@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: growth2-verification-${{ github.workflow }}-${{ github.ref }}
+  group: growth2-verification-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,7 +56,8 @@ jobs:
   verification:
     name: Growth2 Verification Gate
     needs: [policy]
-    if: always()
+    # Still report a failed policy, but allow superseded jobs to stop.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -132,6 +133,7 @@ jobs:
         run: node --test packages/back-end/integration/growth2-postgres.mjs
 
       - name: Verify authentication, concurrency and console behavior
+        timeout-minutes: 8
         run: |
           node --test scripts/ci/verify-pr-evidence.test.mjs
           pnpm --filter back-end exec jest --globalSetup="" --globalTeardown="" --runInBand --detectOpenHandles --json --outputFile=/tmp/growth2-gate-report.json test/services/growth2AuthGuard.test.ts test/growth2
