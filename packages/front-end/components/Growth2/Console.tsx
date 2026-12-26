@@ -6,12 +6,14 @@ import { z } from "zod";
 import { useAuth } from "@/services/auth";
 import Button from "@/ui/Button";
 import { groups } from "./catalog";
+import AnalysisPanel from "./AnalysisPanel";
 import styles from "./Console.module.scss";
 
 const listing = z.object({
   total: z.number(),
   degraded: z.boolean(),
   executionAvailable: z.boolean(),
+  analysisAvailable: z.boolean().optional(),
   records: z.array(
     z.object({
       id: z.string(),
@@ -204,6 +206,9 @@ function Editor({
               {data.degraded ? "Resume execution" : "Pause execution"}
             </Button>
           </div>
+          {data.analysisAvailable && (
+            <AnalysisPanel root={root} paused={data.degraded} />
+          )}
           <section className={styles.panel}>
             <h2>New configuration</h2>
             <p>
