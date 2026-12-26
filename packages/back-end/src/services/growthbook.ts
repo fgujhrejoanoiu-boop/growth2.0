@@ -540,7 +540,10 @@ function logAppEvent<K extends AppEventName>(
  * Call this during graceful shutdown to close SSE connections
  */
 export function destroyGrowthBookClient(): void {
-  gbClient?.destroy();
+  // Unsubscribing the singleton alone leaves the SDK's shared SSE connection
+  // alive. This is process shutdown, so release shared streams and polling too.
+  gbClient?.destroy({ destroyAllStreams: true });
   gbClient = null;
+  initPromise = null;
   logger.info("GrowthBook client destroyed");
 }
