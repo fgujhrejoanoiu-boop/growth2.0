@@ -1,0 +1,84 @@
+{
+  "R16-F66": {
+    "name": "Checkout Atomic Flag Rollout",
+    "releaseId": "rel_2026_12_21",
+    "nodes": [
+      {
+        "flagKey": "be_payment_v3",
+        "serviceName": "payments-api",
+        "dependsOn": []
+      },
+      {
+        "flagKey": "fe_checkout_v3",
+        "serviceName": "web-storefront",
+        "dependsOn": ["be_payment_v3"]
+      }
+    ]
+  },
+  "R16-F67": {
+    "name": "Holiday Freeze Gate Check",
+    "flagKey": "checkout_discount_v2",
+    "previousMerkleRoot": "0123456789abcdef0123456789abcdef",
+    "inFreezeWindow": false,
+    "approvers": ["eng_lead_1", "sec_reviewer_2"]
+  },
+  "R16-F68": {
+    "name": "Weekly Tech-Debt Cleanup",
+    "repoName": "org/checkout-monorepo",
+    "staleThresholdDays": 60,
+    "flags": [
+      {
+        "flagKey": "old_banner_2025",
+        "daysSinceLastChange": 120,
+        "rolloutPct": 100,
+        "isDynamicKeyRef": false,
+        "fileCount": 3
+      },
+      {
+        "flagKey": "dynamic_promo",
+        "daysSinceLastChange": 90,
+        "rolloutPct": 100,
+        "isDynamicKeyRef": true,
+        "fileCount": 2
+      }
+    ]
+  },
+  "R16-F69": {
+    "name": "dbt + Terraform Manifest Apply",
+    "gitCommitSha": "99fafc88babaa592",
+    "desiredResources": [
+      {
+        "key": "revenue_net_usd",
+        "kind": "metric",
+        "schemaHash": "sha_v2"
+      },
+      {
+        "key": "checkout_v3",
+        "kind": "flag",
+        "schemaHash": "sha_flag_v1"
+      }
+    ],
+    "liveResources": [
+      {
+        "key": "revenue_net_usd",
+        "kind": "metric",
+        "schemaHash": "sha_v2"
+      },
+      {
+        "key": "checkout_v3",
+        "kind": "flag",
+        "schemaHash": "sha_flag_v1"
+      }
+    ]
+  },
+  "R16-F70": {
+    "name": "VS Code Inline Hover Lookup",
+    "flagKey": "checkout_one_click",
+    "environment": "production",
+    "enabled": true,
+    "rolloutPct": 50,
+    "experimentLiftPct": 4.2,
+    "experimentPValue": 0.012,
+    "wsRevision": 18
+  }
+}
