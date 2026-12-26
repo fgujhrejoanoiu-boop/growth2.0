@@ -62,7 +62,11 @@ const update = command.extend({ status: z.enum(["ACTIVE", "ARCHIVED"]) });
 const mode = z.object({ degraded: z.boolean() }).strict();
 const key = z.string().regex(/^[a-zA-Z0-9._:-]{1,128}$/);
 
-export type FeatureModule = { id: string; router: RequestHandler };
+export type FeatureModule = {
+  id: string;
+  router: RequestHandler;
+  kind?: "analysis";
+};
 export function discoverFeatureRoutes(
   directory = path.join(__dirname, "features"),
 ): FeatureModule[] {
@@ -103,7 +107,7 @@ function summary(record: Growth2Record) {
   return { id, name, status, featureId, version, createdAt, updatedAt };
 }
 
-function fail(error: unknown, res: Response, next: NextFunction) {
+export function fail(error: unknown, res: Response, next: NextFunction) {
   if (res.headersSent) return next(error);
   if (handleGrowth2AuthError(error, res)) return;
   if (error instanceof z.ZodError) {
@@ -209,6 +213,7 @@ function featureRouter(feature: Growth2Feature, extension?: FeatureModule) {
         total,
         degraded,
         executionAvailable: !!extension,
+        analysisAvailable: extension?.kind === "analysis",
       });
     }),
   );
