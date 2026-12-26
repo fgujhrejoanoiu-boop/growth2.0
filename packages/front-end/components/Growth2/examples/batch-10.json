@@ -1,0 +1,61 @@
+{
+  "R16-F46": {
+    "name": "Marketplace Driver Clusters",
+    "experimentKey": "exp_dispatch_v2",
+    "clusters": [
+      {
+        "clusterId": "nyc_north",
+        "nodeCount": 450
+      },
+      {
+        "clusterId": "nyc_south",
+        "nodeCount": 420
+      }
+    ],
+    "edges": [
+      {
+        "fromClusterId": "nyc_north",
+        "toClusterId": "nyc_north",
+        "weight": 95
+      },
+      {
+        "fromClusterId": "nyc_north",
+        "toClusterId": "nyc_south",
+        "weight": 5
+      }
+    ]
+  },
+  "R16-F47": {
+    "name": "TV Campaign Geo-Lift",
+    "treatedRegion": "US-CA",
+    "prePeriodTreated": [100, 102, 101, 104, 103, 105, 106, 107],
+    "prePeriodSynthetic": [
+      100.5, 101.8, 101.2, 103.9, 103.1, 105.2, 105.8, 107.1
+    ],
+    "postPeriodTreated": [120, 122, 125],
+    "postPeriodSynthetic": [108, 109, 110]
+  },
+  "R16-F48": {
+    "name": "Search Ranker v4 vs v5",
+    "sessionKey": "sess_search_901",
+    "rankerA": ["doc1", "doc2", "doc3", "doc4"],
+    "rankerB": ["doc5", "doc2", "doc6", "doc1"],
+    "topK": 4,
+    "clickedItemIds": ["doc5", "doc6"]
+  },
+  "R16-F49": {
+    "name": "Opt-In Feature CACE",
+    "experimentKey": "exp_ai_assist",
+    "ittLift": 0.3,
+    "ittStandardError": 0.04,
+    "complianceRate": 0.15,
+    "firstStageFStat": 42.5
+  },
+  "R16-F50": {
+    "name": "API p99 & Revenue/Session",
+    "metricKey": "latency_ms_p99",
+    "values": [12, 15, 18, 20, 22, 25, 30, 180],
+    "denominators": [1, 1, 1, 1, 1, 1, 1, 1],
+    "trimPct": 0.05
+  }
+}
