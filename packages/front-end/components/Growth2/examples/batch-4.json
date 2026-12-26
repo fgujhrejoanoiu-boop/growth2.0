@@ -1,0 +1,71 @@
+{
+  "R16-F16": {
+    "name": "v1.0.0 Public SDK Freeze",
+    "contractVersion": "1.0.0",
+    "targetLanguages": ["typescript", "python", "go"],
+    "operations": [
+      {
+        "operationId": "evaluateFlags",
+        "method": "POST",
+        "path": "/api/v2/growth2_0/flags",
+        "requestSchemaHash": "req_hash_v1_001",
+        "responseSchemaHash": "res_hash_v1_001"
+      }
+    ]
+  },
+  "R16-F17": {
+    "name": "Events Monthly Partition",
+    "tableName": "experiment_exposures",
+    "shardCount": 16,
+    "rangeStartIso": "2026-12-01T00:00:00Z",
+    "rangeEndIso": "2027-01-01T00:00:00Z",
+    "estimatedRowCount": 50000000,
+    "rpoTargetMinutes": 15,
+    "lastSnapshotAgeMinutes": 7
+  },
+  "R16-F18": {
+    "name": "Seal Warehouse Credentials",
+    "vaultKey": "warehouse_snowflake_prod",
+    "operation": "encrypt",
+    "keyVersion": 1
+  },
+  "R16-F19": {
+    "name": "LaunchDarkly Flag Migration",
+    "sourcePlatform": "launchdarkly",
+    "templateId": "tpl_saas_default",
+    "dryRun": true,
+    "items": [
+      {
+        "key": "checkout_v2",
+        "rolloutPct": 50,
+        "enabled": true,
+        "environment": "production"
+      },
+      {
+        "key": "dark_mode",
+        "rolloutPct": 100,
+        "enabled": true,
+        "environment": "production"
+      }
+    ]
+  },
+  "R16-F20": {
+    "name": "December Pro Window",
+    "planTier": "pro",
+    "billingWindowKey": "2026-12",
+    "includedUnits": 10000,
+    "hardCapUnits": 50000,
+    "unitPriceCents": 2,
+    "baseFeeCents": 9900,
+    "usageEvents": [
+      {
+        "eventId": "evt_1",
+        "units": 6000
+      },
+      {
+        "eventId": "evt_2",
+        "units": 5500
+      }
+    ]
+  }
+}

@@ -47,6 +47,12 @@ export const navlinks: SidebarLinkProps[] = [
     ],
   },
   {
+    name: "Growth2",
+    href: "/growth2",
+    Icon: BsCodeSlash,
+    path: /^growth2(\/|$)/,
+  },
+  {
     name: "Experimentation",
     href: "/experiments",
     path: /^(experiments|experiment\/|bandit|contextual-bandit|namespaces|power-calculator)/,
