@@ -17,6 +17,7 @@ export interface Growth2Batch1RecordDoc {
   status: Growth2Batch1Status;
   version: number;
   idempotencyKey: string;
+  requestHash?: string;
   payload: Record<string, unknown>;
   result: Record<string, unknown>;
   auditChecksum: string;
@@ -54,11 +55,20 @@ const growth2Batch1RecordSchema = new mongoose.Schema<Growth2Batch1RecordDoc>(
   {
     id: { type: String, required: true },
     tenantId: { type: String, required: true },
-    featureId: { type: String, required: true },
+    featureId: {
+      type: String,
+      required: true,
+      enum: ["R16-F01", "R16-F02", "R16-F03", "R16-F04", "R16-F05"],
+    },
     name: { type: String, required: true },
-    status: { type: String, required: true },
+    status: {
+      type: String,
+      required: true,
+      enum: ["ACTIVE", "ARCHIVED", "DEGRADED_FALLBACK"],
+    },
     version: { type: Number, required: true },
     idempotencyKey: { type: String, required: true },
+    requestHash: { type: String, immutable: true },
     payload: { type: mongoose.Schema.Types.Mixed, required: true },
     result: { type: mongoose.Schema.Types.Mixed, required: true },
     auditChecksum: { type: String, required: true },
@@ -69,6 +79,7 @@ const growth2Batch1RecordSchema = new mongoose.Schema<Growth2Batch1RecordDoc>(
   },
   {
     timestamps: true,
+    minimize: false,
     collection: "growth2_batch1_records",
   },
 );
@@ -89,7 +100,11 @@ const growth2Batch1LedgerSchema = new mongoose.Schema<Growth2Batch1LedgerDoc>(
   {
     entryId: { type: String, required: true },
     tenantId: { type: String, required: true },
-    featureId: { type: String, required: true },
+    featureId: {
+      type: String,
+      required: true,
+      enum: ["R16-F01", "R16-F02", "R16-F03", "R16-F04", "R16-F05"],
+    },
     recordId: { type: String, required: true },
     actorId: { type: String, required: true },
     tokensConsumed: { type: Number, required: true },

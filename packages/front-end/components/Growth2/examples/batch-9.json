@@ -1,0 +1,81 @@
+{
+  "R16-F41": {
+    "name": "Checkout Exposure Rollup",
+    "viewName": "mv_checkout_exposures",
+    "schemaVersion": 3,
+    "freshnessLagSec": 12,
+    "buckets": [
+      {
+        "dimensionKey": "variant_a",
+        "eventsCount": 1000,
+        "sumValue": 420.5
+      },
+      {
+        "dimensionKey": "variant_b",
+        "eventsCount": 1050,
+        "sumValue": 495.25
+      }
+    ]
+  },
+  "R16-F42": {
+    "name": "Revenue Metric Dry-Run",
+    "dialect": "snowflake",
+    "sql": "SELECT user_id, SUM(amount) AS revenue FROM orders GROUP BY user_id",
+    "sampleRowLimit": 500
+  },
+  "R16-F43": {
+    "name": "Q4 Experiment Snapshot",
+    "tableFormat": "iceberg",
+    "tableUri": "s3://lakehouse-prod/experiments/exposures",
+    "snapshotId": "8492019485720194",
+    "partitionFilters": [
+      {
+        "column": "dt",
+        "value": "2026-12-20"
+      }
+    ],
+    "totalPartitions": 365,
+    "prunedPartitions": 350
+  },
+  "R16-F44": {
+    "name": "ClickHouse + Stripe Rollup",
+    "exposureWarehouse": "clickhouse",
+    "outcomeWarehouse": "stripe",
+    "arrowTlsEnabled": true,
+    "cohorts": [
+      {
+        "cohortKey": "control",
+        "exposures": 5000,
+        "outcomeTotal": 12500
+      },
+      {
+        "cohortKey": "treatment",
+        "exposures": 5100,
+        "outcomeTotal": 14280
+      }
+    ]
+  },
+  "R16-F45": {
+    "name": "Observational Rollout DML",
+    "experimentKey": "exp_pricing_v3",
+    "folds": 5,
+    "residuals": [
+      {
+        "treatmentResidual": 1,
+        "outcomeResidual": 2.1
+      },
+      {
+        "treatmentResidual": -1,
+        "outcomeResidual": -1.9
+      },
+      {
+        "treatmentResidual": 0.5,
+        "outcomeResidual": 1.05
+      },
+      {
+        "treatmentResidual": -0.5,
+        "outcomeResidual": -0.95
+      }
+    ]
+  }
+}

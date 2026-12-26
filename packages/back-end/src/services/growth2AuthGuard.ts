@@ -1,7 +1,12 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
+import { getEnvironmentIdsFromOrg } from "back-end/src/util/organization.util";
 import { getCollection } from "back-end/src/util/mongo.util";
-import { ENCRYPTION_KEY, JWT_SECRET } from "back-end/src/util/secrets";
+import type { ApiRequestLocals } from "back-end/types/api";
+import {
+  GROWTH2_SIGNING_SECRET,
+  GROWTH2_PREVIOUS_SIGNING_SECRET,
+} from "back-end/src/util/secrets";
 import { logger } from "back-end/src/util/logger";
 
 export type Growth2Role = "viewer" | "engineer" | "admin" | "owner";
@@ -51,6 +56,11 @@ export interface Growth2ApiKeyRecord {
   readonly role?: string;
   readonly disabled?: boolean;
   readonly secret?: boolean;
+  readonly expiresAt?: Date | null;
+  readonly scoped?: boolean;
+  readonly limitAccessByEnvironment?: boolean;
+  readonly oauthClientId?: string;
+  readonly project?: string;
   readonly userId?: string;
 }
 
@@ -98,17 +108,59 @@ export function sha256Hex(value: string): string {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
 }
 
-export function getValidatedGrowth2SigningSecret(): string {
-  const candidate =
-    JWT_SECRET && JWT_SECRET.length > 0 ? JWT_SECRET : ENCRYPTION_KEY;
-  if (!candidate || candidate.trim().length === 0) {
+export function requireGrowth2Secret(value: string | undefined): string {
+  if (!value || Buffer.byteLength(value.trim(), "utf8") < 32)
     throw new Growth2AuthError(
       401,
       "UNAUTHENTICATED",
-      "Server signing secret is not configured",
+      "Growth2 requires a configured key of at least 32 bytes.",
+    );
+  return value;
+}
+export function getValidatedGrowth2SigningSecret(): string {
+  return requireGrowth2Secret(GROWTH2_SIGNING_SECRET);
+}
+
+// Use the app's already verified JWT or API identity. checkPermissions applies
+// user, team, and credential restrictions, including scoped access tokens.
+export function growth2Identity(
+  req: Request & ApiRequestLocals,
+  access: "read" | "write" | "admin",
+) {
+  const tenantId = req.context?.org?.id;
+  const actorId =
+    req.context?.actingUserId ||
+    (req.apiKey ? "apikey:" + req.apiKey : req.user?.id);
+  if (!tenantId || !actorId || req.organization?.id !== tenantId)
+    throw new Growth2AuthError(
+      401,
+      "UNAUTHENTICATED",
+      "A verified organization and actor are required.",
+    );
+  const claimed = req.get("x-tenant-id");
+  if (claimed && claimed !== tenantId)
+    throw new Growth2AuthError(
+      403,
+      "TENANT_HEADER_MISMATCH",
+      "Organization mismatch.",
+    );
+  try {
+    req.checkPermissions("readData");
+    if (access !== "read")
+      req.checkPermissions(
+        "createFeatures",
+        undefined,
+        getEnvironmentIdsFromOrg(req.context.org),
+      );
+    if (access === "admin") req.checkPermissions("manageTeam");
+  } catch {
+    throw new Growth2AuthError(
+      403,
+      "FORBIDDEN_ROLE",
+      "This action requires additional organization permissions.",
     );
   }
-  return candidate;
+  return { tenantId, actorId };
 }
 
 export function signGrowth2SessionToken(
@@ -198,6 +250,11 @@ export const defaultGrowth2AuthDependencies: Growth2AuthDependencies = {
       role: doc.role,
       disabled: doc.disabled,
       secret: doc.secret,
+      expiresAt: doc.expiresAt,
+      scoped: doc.scoped,
+      limitAccessByEnvironment: doc.limitAccessByEnvironment,
+      oauthClientId: doc.oauthClientId,
+      project: doc.project,
       userId: doc.userId,
     };
   },
@@ -251,7 +308,15 @@ function readCookieValue(
     const k = pair.slice(0, idx).trim();
     const v = pair.slice(idx + 1).trim();
     if (k === cookieName && v.length > 0) {
-      return decodeURIComponent(v);
+      try {
+        return decodeURIComponent(v);
+      } catch {
+        throw new Growth2AuthError(
+          401,
+          "UNAUTHENTICATED",
+          "Invalid session cookie.",
+        );
+      }
     }
   }
   return undefined;
@@ -279,6 +344,16 @@ export async function authenticateGrowth2Request(
   const deps = options.deps ?? defaultGrowth2AuthDependencies;
   const authHeader = readHeader(req.headers, "authorization");
   const apiKeyHeader = readHeader(req.headers, "x-api-key");
+  if (
+    (authHeader && (!/^Bearer [^\s]+$/.test(authHeader) || apiKeyHeader)) ||
+    Array.isArray(req.headers?.authorization) ||
+    Array.isArray(req.headers?.["x-api-key"])
+  )
+    throw new Growth2AuthError(
+      401,
+      "UNAUTHENTICATED",
+      "Supply a single credential.",
+    );
   const sessionCookie = readCookieValue(
     readHeader(req.headers, "cookie"),
     "gb_growth2_session",
@@ -301,14 +376,43 @@ export async function authenticateGrowth2Request(
   if (rawApiKey) {
     const keyHash = sha256Hex(rawApiKey);
     const keyRecord = await deps.findApiKeyByHash(keyHash);
-    if (!keyRecord || keyRecord.disabled) {
+    if (
+      !keyRecord ||
+      keyRecord.disabled ||
+      !keyRecord.secret ||
+      !keyRecord.organization ||
+      keyRecord.scoped ||
+      keyRecord.oauthClientId ||
+      keyRecord.project ||
+      keyRecord.limitAccessByEnvironment ||
+      (keyRecord.expiresAt !== null &&
+        keyRecord.expiresAt !== undefined &&
+        !(new Date(keyRecord.expiresAt).getTime() > Date.now()))
+    ) {
       throw new Growth2AuthError(
         401,
         "UNAUTHENTICATED",
         "Invalid or disabled API key",
       );
     }
-    const normalizedRole = normalizeGrowth2Role(keyRecord.role);
+    const members = await deps.findOrganizationMembers(keyRecord.organization);
+    const member = keyRecord.userId
+      ? members?.find((m) => m.id === keyRecord.userId)
+      : null;
+    if (!members || (keyRecord.userId && !member))
+      throw new Growth2AuthError(
+        403,
+        "TENANT_MISMATCH",
+        "Organization membership is required.",
+      );
+    const keyRole = normalizeGrowth2Role(keyRecord.role);
+    const memberRole = normalizeGrowth2Role(member?.role);
+    const normalizedRole =
+      member &&
+      (!memberRole ||
+        (keyRole && ROLE_WEIGHT[memberRole] < ROLE_WEIGHT[keyRole]))
+        ? memberRole
+        : keyRole;
     const roles: Growth2Role[] = normalizedRole ? [normalizedRole] : [];
     principal = {
       tenantId: keyRecord.organization,
@@ -327,7 +431,15 @@ export async function authenticateGrowth2Request(
       sessionCookie;
     if (rawSession) {
       const secret = deps.getSigningSecret();
-      const verified = verifyGrowth2SessionToken(rawSession, secret);
+      const verified =
+        verifyGrowth2SessionToken(rawSession, secret) ??
+        (deps === defaultGrowth2AuthDependencies &&
+        GROWTH2_PREVIOUS_SIGNING_SECRET
+          ? verifyGrowth2SessionToken(
+              rawSession,
+              requireGrowth2Secret(GROWTH2_PREVIOUS_SIGNING_SECRET),
+            )
+          : null);
       if (!verified) {
         throw new Growth2AuthError(
           401,

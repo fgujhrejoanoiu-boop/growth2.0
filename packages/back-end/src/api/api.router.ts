@@ -40,6 +40,10 @@ import {
 } from "back-end/src/util/apiRateLimit";
 import { trackMcpRequestCompletion } from "back-end/src/services/growthbook";
 import { getSavedGroupUploadFile } from "./saved-groups/getSavedGroupUploadFile";
+import {
+  createGrowth2Router,
+  growth2Headers,
+} from "./growth2/featureRouteRegistry";
 import { featureRoutes } from "./features/features.router";
 import { featureV2Routes } from "./features/features.v2.router";
 import { experimentsRoutes } from "./experiments/experiments.router";
@@ -105,6 +109,7 @@ const API_MODELS: ModelClass[] = [
 
 const router = Router();
 
+router.use(["/v2/growth2_0", "/v2/growth2"], growth2Headers);
 router.use(bodyParser.json({ limit: "2mb" }));
 router.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
 
@@ -185,6 +190,8 @@ router.use(
     },
   }),
 );
+
+router.use(["/v2/growth2_0", "/v2/growth2"], createGrowth2Router());
 
 // Index health check route. Registered at both `/` (mounted at `/api/`) and
 // `/v1/` (mounted at `/api/v1/`). Before #5690 the router was mounted at

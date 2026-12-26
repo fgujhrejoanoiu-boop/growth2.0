@@ -20,6 +20,7 @@ export interface Growth2Batch12RecordDoc {
   name: string;
   status: Growth2Batch12RecordStatus;
   idempotencyKey: string;
+  requestHash?: string;
   version: number;
   payload: Record<string, unknown>;
   result: Record<string, unknown>;
@@ -71,6 +72,7 @@ const growth2Batch12RecordSchema = new Schema<Growth2Batch12RecordDoc>(
       enum: ["ACTIVE", "DEGRADED_FALLBACK", "ARCHIVED", "DELETED"],
     },
     idempotencyKey: { type: String, required: true },
+    requestHash: { type: String, immutable: true },
     version: { type: Number, required: true, min: 1 },
     payload: { type: Schema.Types.Mixed, required: true },
     result: { type: Schema.Types.Mixed, required: true },
