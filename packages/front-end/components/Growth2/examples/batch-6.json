@@ -1,0 +1,69 @@
+{
+  "R16-F26": {
+    "name": "Experiment Approval Digest",
+    "fromAddress": "experiments@strataiq.io",
+    "toAddress": "lead@acme.com",
+    "replyDomain": "reply.strataiq.io",
+    "subject": "Checkout Experiment Ready for Review",
+    "bodyText": "Treatment B passed all guardrails with +3.2% lift.",
+    "mtaStsEnforced": true
+  },
+  "R16-F27": {
+    "name": "Okta SCIM Group Sync",
+    "protocol": "oidc",
+    "issuerUrl": "https://acme.okta.com/oauth2/default",
+    "prevAuditHash": "GENESIS",
+    "groups": [
+      {
+        "groupId": "eng_platform",
+        "role": "engineer",
+        "memberIds": ["usr_1", "usr_2"]
+      }
+    ]
+  },
+  "R16-F28": {
+    "name": "Checkout Metric Lineage",
+    "queryText": "Which experiments impact checkout latency?",
+    "seedEntityIds": ["metric_checkout"],
+    "maxHops": 2,
+    "edges": [
+      {
+        "source": "metric_checkout",
+        "target": "exp_42",
+        "relation": "measured_by",
+        "weight": 0.9
+      },
+      {
+        "source": "exp_42",
+        "target": "svc_payments",
+        "relation": "touches",
+        "weight": 0.8
+      }
+    ]
+  },
+  "R16-F29": {
+    "name": "Voice Metric Query",
+    "locale": "en-US",
+    "transcriptText": "Show conversion metric summary for checkout experiment.",
+    "codec": "opus",
+    "vadSilenceMs": 400
+  },
+  "R16-F30": {
+    "name": "Invoice PDF OCR",
+    "attachmentName": "q4_readout.pdf",
+    "mimeType": "application/pdf",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "confidence": 0.92,
+        "extractedText": "Conversion rate improved 3.2%",
+        "wordBoxes": [
+          {
+            "text": "Conversion",
+            "bbox": [0.1, 0.1, 0.3, 0.15]
+          }
+        ]
+      }
+    ]
+  }
+}

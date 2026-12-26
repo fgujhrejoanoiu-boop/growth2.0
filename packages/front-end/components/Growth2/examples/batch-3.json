@@ -1,0 +1,124 @@
+{
+  "R16-F11": {
+    "name": "Checkout OTel Window",
+    "serviceKey": "checkout-api",
+    "baseHeadSampleRate": 0.1,
+    "highLatencyThresholdMs": 250,
+    "costAnomalyThresholdUnits": 100,
+    "spans": [
+      {
+        "spanId": "s1",
+        "operation": "GET /flags",
+        "durationMs": 12,
+        "isError": false,
+        "costUnits": 1
+      },
+      {
+        "spanId": "s2",
+        "operation": "POST /eval",
+        "durationMs": 420,
+        "isError": true,
+        "costUnits": 5
+      }
+    ]
+  },
+  "R16-F12": {
+    "name": "Rollout Flag MCP Call",
+    "toolName": "set_feature_rollout",
+    "schemaVersion": "1.0.0",
+    "riskLevel": "write",
+    "requiredCapabilities": ["flags:write"],
+    "grantedCapabilities": ["flags:read", "flags:write"],
+    "schemaProperties": [
+      {
+        "name": "flagKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "pct",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "argumentsPayload": {
+      "flagKey": "new_checkout",
+      "pct": 25
+    }
+  },
+  "R16-F13": {
+    "name": "Experiment Shipped Workflow",
+    "workflowKey": "wf_exp_shipped",
+    "eventType": "com.strataiq.experiment.shipped.v1",
+    "eventSource": "/growth2/experiments",
+    "subject": "exp_checkout_v2",
+    "steps": [
+      {
+        "id": "s1",
+        "action": "notify_slack"
+      },
+      {
+        "id": "s2",
+        "action": "archive_flag"
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "payload": {
+      "winner": "treatment_a"
+    }
+  },
+  "R16-F14": {
+    "name": "Experiment Catalog Search",
+    "indexKey": "experiments_v1",
+    "queryText": "checkout conversion guardrail",
+    "queryVector": [0.9, 0.1, 0],
+    "topK": 3,
+    "documents": [
+      {
+        "id": "d1",
+        "tenantId": "current",
+        "text": "checkout conversion guardrail experiment",
+        "vector": [0.95, 0.05, 0]
+      },
+      {
+        "id": "d2",
+        "tenantId": "current",
+        "text": "pricing page hero banner",
+        "vector": [0.1, 0.9, 0]
+      }
+    ]
+  },
+  "R16-F15": {
+    "name": "Release v5.2 Contract Gate",
+    "pipelineKey": "growth2_release_gate",
+    "baselineEndpoints": [
+      {
+        "method": "POST",
+        "path": "/api/v2/growth2_0/llm-evals",
+        "requiredFields": ["name"]
+      }
+    ],
+    "candidateEndpoints": [
+      {
+        "method": "POST",
+        "path": "/api/v2/growth2_0/llm-evals",
+        "requiredFields": ["name"]
+      }
+    ],
+    "idorProbes": [
+      {
+        "probeId": "idor_cross_tenant",
+        "expectedStatus": 404,
+        "actualStatus": 404
+      }
+    ],
+    "baselineP95Ms": 42,
+    "candidateP95Ms": 44,
+    "errorRatePct": 0.1
+  }
+}

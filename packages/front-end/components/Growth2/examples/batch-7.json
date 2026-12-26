@@ -1,0 +1,68 @@
+{
+  "R16-F31": {
+    "name": "EU Sovereign Air-Gap Release",
+    "releaseTag": "v2026.12-lts",
+    "registryMirror": "registry.internal.corp/growth2",
+    "egressBlocked": true,
+    "images": [
+      {
+        "service": "api-server",
+        "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    ]
+  },
+  "R16-F32": {
+    "name": "Attribution Hook Plugin",
+    "pluginId": "plg_attribution_v1",
+    "hookPoint": "on_experiment_assign",
+    "requestedCapabilities": ["read_flags", "read_metrics"],
+    "memoryLimitMb": 64,
+    "payloadKeys": ["userId", "experimentKey"]
+  },
+  "R16-F33": {
+    "name": "Arabic RTL GDPR Pack",
+    "locale": "ar-SA",
+    "regionCode": "EU",
+    "messages": {
+      "greeting": "مرحبا {name}",
+      "consent": "إدارة ملفات تعريف الارتباط"
+    }
+  },
+  "R16-F34": {
+    "name": "Mobile Field Sync",
+    "deviceId": "ios_pwa_001",
+    "serverCursor": 10,
+    "mutations": [
+      {
+        "seq": 11,
+        "entityId": "flag_checkout",
+        "op": "upsert"
+      },
+      {
+        "seq": 12,
+        "entityId": "note_42",
+        "op": "upsert"
+      }
+    ],
+    "pushSubscribed": true
+  },
+  "R16-F35": {
+    "name": "Guardrail Auto-Tuner Plan",
+    "goal": "Detect conversion regression and prepare safe rollback plan",
+    "tokenBudget": 8000,
+    "steps": [
+      {
+        "stepId": "s1",
+        "action": "Query metric anomalies",
+        "dependsOn": [],
+        "estimatedTokens": 1200
+      },
+      {
+        "stepId": "s2",
+        "action": "Draft rollback diff",
+        "dependsOn": ["s1"],
+        "estimatedTokens": 1800
+      }
+    ]
+  }
+}
