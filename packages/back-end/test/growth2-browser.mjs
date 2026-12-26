@@ -1,5 +1,6 @@
 // Launch only against an isolated single-node replica set, never a running customer installation.
 import { createRequire } from "node:module";
+import { readdirSync } from "node:fs";
 import { once } from "node:events";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -117,6 +118,40 @@ try {
     await page.locator('main a[href*="/growth2/batch-"]').count(),
     80,
   );
+  const installed = readdirSync(new URL("./growth2/", import.meta.url)).filter(
+    (name) => /^r16F[0-9]{2}\.analysis\.test\.ts$/.test(name),
+  );
+  assert.ok(installed.length, "No analysis suites");
+  for (const entry of installed) {
+    const id = "R16-F" + entry.slice(4, 6);
+    const href = await page
+      .locator("main a")
+      .filter({ hasText: id + " · Batch" })
+      .getAttribute("href");
+    assert.ok(href);
+    const run = monitor(await context.newPage());
+    await run.goto(appOrigin + href, { waitUntil: "domcontentloaded" });
+    const action = (name) => run.getByRole("button", { name, exact: true });
+    await action("Run analysis").click();
+    await run.getByText("Enter Name.").waitFor();
+    await action("Load analysis example").click();
+    await action("Run analysis").click();
+    await run.getByText("Analysis complete.").waitFor();
+    await run.getByRole("region", { name: "Analysis result" }).waitFor();
+    await run.reload({ waitUntil: "domcontentloaded" });
+    await action("View result").click();
+    await run.getByText("Result loaded.").waitFor();
+    await action("Archive result").click();
+    await action("Restore result").click();
+    await action("Archive result").waitFor();
+    run.once("dialog", (dialog) => dialog.accept());
+    await action("Delete result").click();
+    await run.getByText("Result deleted.").waitFor();
+    await run.getByText("No saved analyses on this page.").waitFor();
+    await run.close();
+    assert.deepEqual(errors, []);
+    console.log("Analysis passed", id);
+  }
   await page.close();
   for (let batch = 1; batch <= 16; batch++) {
     const page = monitor(await context.newPage());
