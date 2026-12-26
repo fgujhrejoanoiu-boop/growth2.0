@@ -1,0 +1,56 @@
+{
+  "R16-F36": {
+    "name": "Global Active-Active Mesh",
+    "homeRegion": "us-east-1",
+    "clientRegion": "eu-central-1",
+    "shards": [
+      {
+        "region": "us-east-1",
+        "healthy": true,
+        "rttMs": 95,
+        "replicationLagMs": 12
+      },
+      {
+        "region": "eu-central-1",
+        "healthy": true,
+        "rttMs": 24,
+        "replicationLagMs": 18
+      }
+    ]
+  },
+  "R16-F37": {
+    "name": "Partner Benchmark Exchange",
+    "partnerTenantId": "org_partner_xyz",
+    "dataClassification": "partner",
+    "signedDpaVerified": true,
+    "offeredCapabilities": ["read_benchmarks", "stream_events"],
+    "requestedCapabilities": ["read_benchmarks"]
+  },
+  "R16-F38": {
+    "name": "Standalone L1 Tenant Portal",
+    "customDomain": "flags.acme.com",
+    "billingTier": "enterprise",
+    "externalPlatformDeps": [],
+    "ssoEnabled": true
+  },
+  "R16-F39": {
+    "name": "Native Desktop v5.2.0",
+    "appVersion": "5.2.0",
+    "isThinWebWrapper": false,
+    "localStorageEngine": "sqlite_encrypted",
+    "targets": [
+      {
+        "platform": "darwin-arm64",
+        "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    ]
+  },
+  "R16-F40": {
+    "name": "Wave-1 StrataIQ Bridge",
+    "sdkVersion": "5.2.1",
+    "cloudEventsSpecVersion": "1.0",
+    "oidcIssuer": "https://auth.strataiq.io",
+    "requireHardCoupling": false,
+    "mappedClaims": ["sub", "org_id", "rebac_roles"]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "R16-F76": {
+    "name": "Pro Retainer Pricing Test",
+    "experimentKey": "exp-pricing-2026-q4",
+    "accountId": "acct_enterprise_101",
+    "cohortId": "cohort_new_signups_2026_12",
+    "cohortOnlyRollout": true,
+    "legalSignOffActor": "legal.counsel@strataiq.io",
+    "usesDemographicProxyTargeting": false,
+    "priceArms": [
+      {
+        "armKey": "control",
+        "stripePriceId": "price_pro_20_usd",
+        "monthlyPriceUsd": 20,
+        "bookingCadenceDays": 30,
+        "weightPct": 50
+      },
+      {
+        "armKey": "treatment_quarterly",
+        "stripePriceId": "price_pro_24_usd",
+        "monthlyPriceUsd": 24,
+        "bookingCadenceDays": 90,
+        "weightPct": 50
+      }
+    ]
+  },
+  "R16-F77": {
+    "name": "EU Sovereign PG Cutover Check",
+    "deploymentName": "eu-central-pg16-sovereign",
+    "adapterEngine": "drizzle",
+    "rlsEnabled": true,
+    "mongoDisabled": true,
+    "samples": [
+      {
+        "collectionName": "experiments",
+        "mongoRowCount": 4200,
+        "postgresRowCount": 4200,
+        "mongoDigestHex": "aabbccdd11223344",
+        "postgresDigestHex": "aabbccdd11223344"
+      }
+    ]
+  },
+  "R16-F78": {
+    "name": "B2B SaaS Q4 Win-Rate Benchmark",
+    "benchmarkName": "b2b-saas-win-rate-q4",
+    "industryVertical": "B2B_SAAS",
+    "optInOrgCount": 540,
+    "rawMeanWinRate": 0.24,
+    "rawMedianMdePct": 4.5,
+    "epsilon": 0.5,
+    "sensitivity": 0.02,
+    "deterministicSeed": "b16-dp-seed-1"
+  },
+  "R16-F79": {
+    "name": "P6 Balanced Commercial Stack Audit",
+    "workloadName": "p6-balanced-eval-stack",
+    "requestedModels": [
+      "Chronos-2",
+      "Toto 2.0",
+      "TabPFN-2",
+      "LightGBM",
+      "Qwen3-Coder-30B-A3B"
+    ],
+    "hardwareTier": "balanced-a40-l40s",
+    "monthlyEvals": 250000,
+    "revenuePerThousandEvalsUsd": 18
+  },
+  "R16-F80": {
+    "name": "Checkout Copy Bandit Launch",
+    "planTitle": "Pricing Hero 3-Variant Bandit",
+    "naturalLanguagePrompt": "Test 3 pricing-page hero variants optimizing 14-day paid conversion.",
+    "mcpTool": "configure_bandit_policy",
+    "generatedSql": "SELECT account_id, converted FROM fct_paid_conversions",
+    "allocatesLiveTraffic": true,
+    "hitlApprovedBy": "growth.pm@strataiq.io",
+    "killSwitchTriggered": false,
+    "srmPValue": 0.48,
+    "guardrailRegressionPct": 1.2,
+    "maxGuardrailRegressionPct": 5
+  }
+}
