@@ -1,0 +1,102 @@
+{
+  "R16-F51": {
+    "name": "Candidate Policy v3 Replay",
+    "policyKey": "pol_checkout_v3",
+    "propensityClip": 0.05,
+    "samples": [
+      {
+        "loggedPropensity": 0.5,
+        "targetPropensity": 0.8,
+        "reward": 1,
+        "predictedReward": 0.7
+      },
+      {
+        "loggedPropensity": 0.5,
+        "targetPropensity": 0.2,
+        "reward": 0,
+        "predictedReward": 0.2
+      }
+    ]
+  },
+  "R16-F52": {
+    "name": "Profit-Safe Promo Bandit",
+    "banditKey": "bnd_promo_q4",
+    "minMarginFloor": 0.25,
+    "currentLambda": 0.5,
+    "dualStepSize": 0.1,
+    "arms": [
+      {
+        "armId": "discount_30",
+        "expectedLift": 0.18,
+        "ucbBonus": 0.02,
+        "expectedMargin": 0.15
+      },
+      {
+        "armId": "discount_10",
+        "expectedLift": 0.09,
+        "ucbBonus": 0.03,
+        "expectedMargin": 0.31
+      }
+    ]
+  },
+  "R16-F53": {
+    "name": "B2B 30-Day Trial Survival",
+    "armId": "onboarding_guided",
+    "horizonDays": 30,
+    "hazardRatePerDay": 0.02,
+    "accounts": [
+      {
+        "accountId": "acc_1",
+        "observedDays": 12,
+        "converted": true,
+        "conversionValue": 1200
+      },
+      {
+        "accountId": "acc_2",
+        "observedDays": 10,
+        "converted": false,
+        "conversionValue": 1200
+      }
+    ]
+  },
+  "R16-F54": {
+    "name": "CF Worker Hero Banner",
+    "workerId": "cf_edge_us_west",
+    "weightAgeSec": 18,
+    "contextVector": [1, 0.5, 0.2],
+    "arms": [
+      {
+        "armId": "hero_a",
+        "bias": 0.1,
+        "weights": [0.2, 0.4, 0.1]
+      },
+      {
+        "armId": "hero_b",
+        "bias": 0.2,
+        "weights": [0.5, 0.3, 0.2]
+      }
+    ]
+  },
+  "R16-F55": {
+    "name": "Prompt v12 vs v13 Matrix",
+    "rubricKey": "rubric_helpfulness_v2",
+    "dlpScrubbed": true,
+    "pairs": [
+      {
+        "pairId": "p1",
+        "forwardWinner": "B",
+        "swappedWinner": "B"
+      },
+      {
+        "pairId": "p2",
+        "forwardWinner": "A",
+        "swappedWinner": "B"
+      },
+      {
+        "pairId": "p3",
+        "forwardWinner": "B",
+        "swappedWinner": "B"
+      }
+    ]
+  }
+}

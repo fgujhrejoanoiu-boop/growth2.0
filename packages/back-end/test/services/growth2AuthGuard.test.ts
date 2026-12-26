@@ -21,6 +21,7 @@ describe("growth2AuthGuard (Centralized Fail-Closed Auth, Tenant Isolation & RBA
           organization: "org_alpha",
           role: "engineer",
           disabled: false,
+          secret: true,
           userId: "usr_alice",
         };
       }
@@ -30,6 +31,7 @@ describe("growth2AuthGuard (Centralized Fail-Closed Auth, Tenant Isolation & RBA
           organization: "org_alpha",
           role: "",
           disabled: false,
+          secret: true,
         };
       }
       if (hash === sha256Hex(DISABLED_KEY)) {
@@ -38,6 +40,7 @@ describe("growth2AuthGuard (Centralized Fail-Closed Auth, Tenant Isolation & RBA
           organization: "org_alpha",
           role: "admin",
           disabled: true,
+          secret: true,
         };
       }
       return null;
@@ -45,6 +48,7 @@ describe("growth2AuthGuard (Centralized Fail-Closed Auth, Tenant Isolation & RBA
     findOrganizationMembers: async (orgId: string) => {
       if (orgId === "org_alpha") {
         return [
+          { id: "usr_alice", role: "engineer" },
           { id: "usr_admin", role: "admin" },
           { id: "usr_viewer", role: "readonly" },
         ];
