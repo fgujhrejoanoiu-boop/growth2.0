@@ -153,6 +153,29 @@ export class Growth2Repository<R extends Growth2Record> {
     await new this.events(row).save({ session });
   }
 
+  async analysisReplay(
+    tenantId: string,
+    featureId: string,
+    idempotencyKey: string,
+    createdBy: string,
+    requestHash: string,
+  ) {
+    const row = await this.records
+      .findOne({ tenantId, featureId, idempotencyKey })
+      .lean<R>()
+      .exec();
+    if (
+      row &&
+      (row.deletedAt !== null ||
+        row.status === "DELETED" ||
+        row.result.kind !== "execution" ||
+        row.createdBy !== createdBy ||
+        row.requestHash !== requestHash)
+    )
+      throw conflict();
+    return row;
+  }
+
   async createWithIdempotency(
     input: Creation<R>,
   ): Promise<{ record: R; idempotentReplay: boolean }> {
@@ -284,7 +307,7 @@ export class Growth2Repository<R extends Growth2Record> {
     limit: number,
     offset: number,
     includeDeleted: boolean,
-    kind?: "configuration",
+    kind?: "configuration" | "execution",
   ) {
     const filter = {
       tenantId,
