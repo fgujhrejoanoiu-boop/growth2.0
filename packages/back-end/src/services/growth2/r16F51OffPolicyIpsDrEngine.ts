@@ -45,7 +45,11 @@ export function simulateOffPolicyEvaluation(
       "At least 2 logged propensity samples are required",
     );
   }
-  if (input.propensityClip <= 0 || input.propensityClip > 0.5) {
+  if (
+    !Number.isFinite(input.propensityClip) ||
+    input.propensityClip <= 0 ||
+    input.propensityClip > 0.5
+  ) {
     throw new Growth2DomainError(
       400,
       "INVALID_PROPENSITY_CLIP",
@@ -60,6 +64,24 @@ export function simulateOffPolicyEvaluation(
   let sumDm = 0;
 
   for (const s of input.samples) {
+    if (
+      ![
+        s.loggedPropensity,
+        s.targetPropensity,
+        s.reward,
+        s.predictedReward,
+      ].every(Number.isFinite) ||
+      s.loggedPropensity <= 0 ||
+      s.loggedPropensity > 1 ||
+      s.targetPropensity < 0 ||
+      s.targetPropensity > 1
+    ) {
+      throw new Growth2DomainError(
+        400,
+        "INVALID_SAMPLE",
+        "Each decision needs valid probabilities and finite rewards.",
+      );
+    }
     const clippedLogged = Math.max(s.loggedPropensity, input.propensityClip);
     const w = s.targetPropensity / clippedLogged;
     sumW += w;
@@ -69,6 +91,20 @@ export function simulateOffPolicyEvaluation(
     sumDm += s.predictedReward;
   }
 
+  if (!degraded && !sumW) {
+    throw new Growth2DomainError(
+      400,
+      "NO_OVERLAP",
+      "The logging policy does not support this target.",
+    );
+  }
+  if (![sumW, sumW2, sumWR, sumDr, sumDm].every(Number.isFinite)) {
+    throw new Growth2DomainError(
+      400,
+      "INVALID_SAMPLE",
+      "Numerical overflow in policy evaluation.",
+    );
+  }
   const n = input.samples.length;
   const dmEstimate = Number((sumDm / n).toFixed(6));
   const snipsEstimate = degraded

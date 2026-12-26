@@ -1,0 +1,78 @@
+{
+  "R16-F56": {
+    "name": "Docs RAG Chunk Sweep",
+    "pipelineKey": "rag_docs_v4",
+    "baselineNdcgAt10": 0.62,
+    "evalSampleRatePct": 5,
+    "candidates": [
+      {
+        "configId": "c512_k8",
+        "chunkSize": 512,
+        "topK": 8,
+        "hybridAlpha": 0.65,
+        "ndcgAt10": 0.74,
+        "citationPrecision": 0.88
+      },
+      {
+        "configId": "c256_k5",
+        "chunkSize": 256,
+        "topK": 5,
+        "hybridAlpha": 0.5,
+        "ndcgAt10": 0.68,
+        "citationPrecision": 0.81
+      }
+    ]
+  },
+  "R16-F57": {
+    "name": "Support Agent Trajectory Frontier",
+    "taskClass": "ticket_resolution",
+    "arms": [
+      {
+        "armId": "fast_small",
+        "taskSuccessRate": 0.82,
+        "costPerTaskUsd": 0.02,
+        "avgToolCalls": 3
+      },
+      {
+        "armId": "dominated_mid",
+        "taskSuccessRate": 0.8,
+        "costPerTaskUsd": 0.05,
+        "avgToolCalls": 6
+      },
+      {
+        "armId": "pro_planner",
+        "taskSuccessRate": 0.94,
+        "costPerTaskUsd": 0.09,
+        "avgToolCalls": 4
+      }
+    ]
+  },
+  "R16-F58": {
+    "name": "Open-Weight Shadow Mirror",
+    "primaryModelId": "prod-llm-v2",
+    "shadowModelId": "open-weight-v3",
+    "sampleRatePct": 5,
+    "requestIds": ["req_1", "req_2", "req_3", "req_4", "req_5"]
+  },
+  "R16-F59": {
+    "name": "Checkout Copilot v19 Canary",
+    "promptVersionId": "prompt_v19",
+    "dwellMinutes": 20,
+    "hallucinationRate": 0.01,
+    "maxHallucinationRate": 0.03,
+    "costPer1kTokensUsd": 0.004,
+    "maxCostPer1kTokensUsd": 0.01
+  },
+  "R16-F60": {
+    "name": "Enterprise Beta Flag",
+    "flagKey": "ent_beta_ui",
+    "ruleSalt": "salt_tenant_2026",
+    "blindRules": [
+      {
+        "ruleId": "rule_ent",
+        "expectedSaltedSha256Hex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "variationKey": "treatment_beta"
+      }
+    ]
+  }
+}
