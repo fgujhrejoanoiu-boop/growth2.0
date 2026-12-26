@@ -1,0 +1,109 @@
+{
+  "R16-F06": {
+    "name": "West Coast Switchback Lift",
+    "experimentKey": "exp_geo_switchback_v1",
+    "periods": [
+      {
+        "periodId": "p1",
+        "regionId": "us-west",
+        "treatment": true,
+        "outcome": 125,
+        "prePeriodBaseline": 100
+      },
+      {
+        "periodId": "p2",
+        "regionId": "us-west",
+        "treatment": true,
+        "outcome": 128,
+        "prePeriodBaseline": 101
+      },
+      {
+        "periodId": "p3",
+        "regionId": "us-east",
+        "treatment": false,
+        "outcome": 102,
+        "prePeriodBaseline": 100
+      },
+      {
+        "periodId": "p4",
+        "regionId": "us-east",
+        "treatment": false,
+        "outcome": 101,
+        "prePeriodBaseline": 100
+      }
+    ],
+    "alpha": 0.05
+  },
+  "R16-F07": {
+    "name": "Checkout Error Guardrail",
+    "experimentKey": "exp_checkout_v2",
+    "targetService": "checkout-api",
+    "guardrails": [
+      {
+        "metricKey": "checkout_error_rate",
+        "baselineMean": 0.01,
+        "treatmentMean": 0.025,
+        "stdError": 0.002,
+        "maxRegressionPct": 20,
+        "direction": "higher_is_worse"
+      }
+    ],
+    "retryAttempt": 1,
+    "recentTargetFailures": 0
+  },
+  "R16-F08": {
+    "name": "Daily Events Incremental Plan",
+    "queryKey": "q_daily_events",
+    "sql": "SELECT user_id, revenue FROM analytics.events",
+    "partitionColumn": "event_date",
+    "watermarkIso": "2026-12-01T00:00:00Z",
+    "estimatedFullScanBytes": 1000000000,
+    "maxMemoryMb": 512
+  },
+  "R16-F09": {
+    "name": "Experiment Edit Check",
+    "subject": "user:alice",
+    "relation": "edit",
+    "object": "experiment:exp_1",
+    "tuples": [
+      {
+        "tenantId": "current",
+        "subject": "user:alice",
+        "relation": "admin",
+        "object": "experiment:exp_1"
+      }
+    ],
+    "impliedRelations": [
+      {
+        "from": "admin",
+        "to": "edit"
+      }
+    ]
+  },
+  "R16-F10": {
+    "name": "Support Summary Route",
+    "routeKey": "route_support_summary",
+    "prompt": "Summarize ticket for user alice@example.com without leaking PII.",
+    "dlpMode": "redact",
+    "maxCostPer1kTokens": 0.02,
+    "maxLatencyMs": 800,
+    "candidates": [
+      {
+        "provider": "google",
+        "model": "gemini-2.5-flash",
+        "costPer1kTokens": 0.002,
+        "p99LatencyMs": 240,
+        "qualityScore": 0.91,
+        "healthy": true
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-sonnet",
+        "costPer1kTokens": 0.015,
+        "p99LatencyMs": 620,
+        "qualityScore": 0.94,
+        "healthy": true
+      }
+    ]
+  }
+}

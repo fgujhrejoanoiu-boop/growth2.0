@@ -54,6 +54,39 @@ export function randomizeClusterGraph(
     );
   }
 
+  const ids = new Set(input.clusters.map((c) => c.clusterId));
+  if (
+    ids.size !== input.clusters.length ||
+    input.clusters.some(
+      (c) =>
+        !c.clusterId.trim() ||
+        !Number.isSafeInteger(c.nodeCount) ||
+        c.nodeCount < 1,
+    )
+  ) {
+    throw new Growth2DomainError(
+      400,
+      "INVALID_CLUSTER",
+      "Unique populated clusters are required.",
+    );
+  }
+  const pairs = new Set<string>();
+  for (const e of input.edges) {
+    const pair = JSON.stringify([e.fromClusterId, e.toClusterId].sort());
+    if (
+      pairs.has(pair) ||
+      e.fromClusterId === e.toClusterId ||
+      !Number.isFinite(e.weight) ||
+      e.weight <= 0
+    ) {
+      throw new Growth2DomainError(
+        400,
+        "INVALID_EDGE",
+        "Each edge must have distinct endpoints and a positive finite weight.",
+      );
+    }
+    pairs.add(pair);
+  }
   const armByCluster = new Map<string, "control" | "treatment">();
   const assignments = input.clusters.map((c) => {
     const hashedClusterId = crypto
@@ -80,7 +113,7 @@ export function randomizeClusterGraph(
       throw new Growth2DomainError(
         400,
         "UNKNOWN_EDGE_CLUSTER",
-        `Edge references unknown cluster '${e.fromClusterId}' or '${e.toClusterId}'`,
+        "Edge references an unknown cluster.",
       );
     }
     totalWeight += e.weight;
@@ -112,7 +145,11 @@ export function randomizeClusterGraph(
   return {
     assignments,
     spilloverBiasPct,
-    spilloverSlaMet: spilloverBiasPct < 10,
+    spilloverSlaMet:
+      !degraded &&
+      totalWeight > 0 &&
+      new Set(armByCluster.values()).size === 2 &&
+      spilloverBiasPct < 10,
     cupedBoostRecommended: input.clusters.length < 20,
     randomizationMode,
     degradedFallback: degraded,

@@ -1,0 +1,81 @@
+{
+  "R16-F21": {
+    "name": "SDK Payload Edge Cache",
+    "routeKey": "/api/v2/sdk-payload",
+    "baselineP95Ms": 120,
+    "originP95Ms": 115,
+    "edgeCacheHitP95Ms": 8,
+    "totalRequests": 10000,
+    "cacheHits": 8200,
+    "coalescedRequests": 1100,
+    "targetReductionPct": 40
+  },
+  "R16-F22": {
+    "name": "Experiment Brief Sync",
+    "documentId": "exp_doc_42",
+    "nowEpochSec": 1797800000,
+    "baseState": {
+      "title": {
+        "value": "Checkout v1",
+        "lamport": 1,
+        "actorId": "usr_a"
+      }
+    },
+    "incomingOps": [
+      {
+        "field": "title",
+        "value": "Checkout v2",
+        "lamport": 2,
+        "actorId": "usr_b"
+      }
+    ],
+    "editors": [
+      {
+        "actorId": "usr_a",
+        "lastHeartbeatEpochSec": 1797799990,
+        "cursorField": "title"
+      }
+    ]
+  },
+  "R16-F23": {
+    "name": "Executive KPI Embed",
+    "dashboardId": "dash_exec_q4",
+    "viewerId": "usr_vp_growth",
+    "ttlSeconds": 300,
+    "rlsFilters": {
+      "region": "us-west"
+    }
+  },
+  "R16-F24": {
+    "name": "Q4 Experiment Readout PDF",
+    "reportTitle": "Q4 Conversion Uplift Readout",
+    "brandName": "StrataIQ",
+    "brandColorHex": "#1d4ed8",
+    "pdfStandard": "PDF/A-2b",
+    "sections": [
+      {
+        "heading": "Executive Summary",
+        "body": "Treatment B improved checkout conversion by +3.4%.",
+        "metricCount": 4
+      }
+    ]
+  },
+  "R16-F25": {
+    "name": "Checkout Rollout Eval",
+    "flagKey": "new_checkout_flow",
+    "salt": "salt_2026_q4",
+    "subjectKey": "user_98765",
+    "defaultVariation": "control",
+    "rolloutPct": 50,
+    "variations": [
+      {
+        "key": "treatment_a",
+        "weightPct": 50
+      },
+      {
+        "key": "treatment_b",
+        "weightPct": 50
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "R16-F71": {
+    "name": "Payments Latency Chaos Drill",
+    "flagKey": "payments_chaos_drill",
+    "requestedTrafficPct": 0.5,
+    "internalCohortOnly": true,
+    "delayMs": 250,
+    "http500Rate": 0.02,
+    "killSwitchTriggered": false
+  },
+  "R16-F72": {
+    "name": "Checkout Empirical-Bayes Shrinkage",
+    "surfaceKey": "checkout",
+    "priorMean": 0.01,
+    "priorVariance": 0.0004,
+    "observedLift": 0.08,
+    "observedVariance": 0.0016
+  },
+  "R16-F73": {
+    "name": "Q4 2026 P&L Verified Ship Ledger",
+    "fiscalQuarter": "2026-Q4",
+    "holdoutCalibrationFactor": 0.85,
+    "shippedExperiments": [
+      {
+        "experimentKey": "one_click_checkout",
+        "decision": "SHIP",
+        "estimatedAnnualizedUsd": 420000
+      },
+      {
+        "experimentKey": "pricing_banner_v2",
+        "decision": "ROLLBACK",
+        "estimatedAnnualizedUsd": -15000
+      }
+    ]
+  },
+  "R16-F74": {
+    "name": "Pricing Page Power Check",
+    "hypothesisTitle": "Simplified 2-tier pricing increases trial starts by 5%",
+    "baselineRate": 0.08,
+    "mdeRelPct": 5,
+    "dailyTrafficPerVariant": 4000,
+    "plannedDurationDays": 21,
+    "alpha": 0.05,
+    "power": 0.8
+  },
+  "R16-F75": {
+    "name": "Q4 Paid Social + Landing Page Hub",
+    "campaignKey": "q4_enterprise_demo",
+    "pairs": [
+      {
+        "pairId": "control",
+        "utmCreativeVariant": "ad_static_a",
+        "landingPageVariant": "lp_v1",
+        "clusterDays": 14,
+        "visits": 5000,
+        "dealsClosed": 25,
+        "revenueUsd": 50000
+      },
+      {
+        "pairId": "treatment",
+        "utmCreativeVariant": "ad_video_b",
+        "landingPageVariant": "lp_v2",
+        "clusterDays": 14,
+        "visits": 5000,
+        "dealsClosed": 35,
+        "revenueUsd": 72000
+      }
+    ]
+  }
+}
