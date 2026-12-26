@@ -608,3 +608,7 @@ export const GROWTH2_PREVIOUS_SIGNING_SECRET =
   process.env.GROWTH2_PREVIOUS_SIGNING_SECRET;
 export const GROWTH2_PREVIOUS_ENCRYPTION_KEY =
   process.env.GROWTH2_PREVIOUS_ENCRYPTION_KEY;
+
+// The isolated analysis worker inherits only the interpreter and native library paths.
+export const GROWTH2_WORKER_PATH = process.env.PATH;
+export const GROWTH2_LIBRARY_PATH = process.env.LD_LIBRARY_PATH;
