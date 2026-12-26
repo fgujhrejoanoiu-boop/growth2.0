@@ -1,5 +1,5 @@
 import "./environment";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import mongoose from "mongoose";
@@ -537,5 +537,115 @@ test.each(growth2Features)(
       .expect(429)
       .expect("Retry-After", "1");
     await bucket.deleteOne({ _id: orgKey });
+  },
+);
+
+const installedAnalyses = readdirSync(__dirname)
+  .filter((name) => /^r16F\d{2}\.analysis\.test\.ts$/.test(name))
+  .map((name) => {
+    const id = "R16-F" + name.slice(4, 6);
+    const feature = growth2Features.find((f) => f.id === id);
+    if (!feature) throw new Error("Unknown installed feature");
+    return feature;
+  });
+test.each(installedAnalyses)(
+  "executes $id with signed atomic replay, isolated history and version checks",
+  async (feature) => {
+    const db = mongoose.connection;
+    const prefix = "growth2_batch" + feature.batch;
+    const controls = db.collection<{ _id: string }>("growth2_controls");
+    const bucket = JSON.stringify([org, "*"]);
+    await controls.deleteMany({
+      _id: { $in: [bucket, JSON.stringify([tenantB, "*"])] },
+    });
+    const url = "/api/v2/growth2_0/" + feature.slug + "/execute";
+    const alias =
+      "/api/v2/growth2/" + (feature.aliases[0] ?? feature.slug) + "/execute";
+    const token = randomUUID();
+    const send = (input: object, who = admin, target = url) =>
+      request(app)
+        .post(target)
+        .set(auth(who))
+        .set("Idempotency-Key", token)
+        .send(input);
+    await request(app).get(url).expect(401);
+    const initial = await request(app).get(alias).set(auth()).expect(200);
+    const data = initial.body.example;
+    expect(initial.body.total).toBe(0);
+    await send(data, viewer).expect(403);
+    await send(data, revoked).expect(401);
+    await send({ ...data, tenantId: tenantB }).expect(400);
+    await request(app).post(url).set(auth()).send(data).expect(400);
+    await send(data).set("x-tenant-id", tenantB).expect(403);
+    const pause = "/api/v2/growth2_0/" + feature.slug + "/degraded-mode";
+    await request(app)
+      .put(pause)
+      .set(auth())
+      .send({ degraded: true })
+      .expect(200);
+    await send(data).expect(503);
+    await request(app)
+      .put(pause)
+      .set(auth())
+      .send({ degraded: false })
+      .expect(200);
+    const replies = await Promise.all([send(data), send(data, admin, alias)]);
+    expect(replies.map((r) => r.status).sort()).toEqual([200, 201]);
+    const run = replies[0].body.run;
+    expect(replies[1].body.run).toEqual(run);
+    expect(run.output).toEqual(expect.any(Object));
+    expect(run.version).toBe(1);
+    await send({ ...data, name: "Changed study" }).expect(409);
+    const target = alias + "/" + run.id;
+    await request(app).get(target).set(auth(other)).expect(404);
+    await request(app).get(target).set(auth(viewer)).expect(403);
+    const read = await request(app).get(target).set(auth()).expect(200);
+    expect(read.body.run).toEqual(run);
+    expect(read.headers["cache-control"]).toBe("no-store");
+    const stream = await request(app)
+      .get(target + "/events")
+      .set(auth())
+      .expect(200);
+    expect(stream.text).toContain("event: analysis");
+    expect(stream.text).not.toContain("output");
+    const row = await db
+      .collection(prefix + "_records")
+      .findOne({ id: run.id });
+    expect(row?.result).toEqual({ kind: "execution" });
+    expect(row?.payload.ciphertext).toBeTruthy();
+    const scope = { tenantId: org, recordId: run.id };
+    const ledger = db.collection(prefix + "_usage_ledger");
+    const events = db.collection(prefix + "_cloudevents");
+    expect(await ledger.countDocuments(scope)).toBe(1);
+    expect(await ledger.countDocuments({ ...scope, unitsConsumed: 1 })).toBe(1);
+    expect(await events.countDocuments(scope)).toBe(1);
+    const detail = await request(app).get(alias).set(auth()).expect(200);
+    expect(detail.body.total).toBe(1);
+    const update = (expectedVersion: number, status: string) =>
+      request(app).patch(target).set(auth()).send({ expectedVersion, status });
+    await update(2, "ARCHIVED").expect(409);
+    await update(1, "ARCHIVED").expect(200);
+    await update(2, "ACTIVE").expect(200);
+    await request(app)
+      .delete(target)
+      .set(auth())
+      .send({ expectedVersion: 1 })
+      .expect(409);
+    await request(app)
+      .delete(target)
+      .set(auth())
+      .send({ expectedVersion: 3 })
+      .expect(200);
+    await request(app).get(target).set(auth()).expect(404);
+    await send(data).expect(409);
+    expect(await ledger.countDocuments(scope)).toBe(1);
+    expect(await events.countDocuments(scope)).toBe(0);
+    await controls.updateOne(
+      { _id: bucket },
+      { $set: { tokens: 0, lastRefill: Date.now() + 10000 } },
+      { upsert: true },
+    );
+    await send(data).expect(429);
+    await controls.deleteOne({ _id: bucket });
   },
 );
